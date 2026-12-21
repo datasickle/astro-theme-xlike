@@ -7,17 +7,15 @@ xlike 是一个基于 Astro 的静态博客主题，采用 X（Twitter）风格�
 纯静态输出，不需要 UI 框架运行时，也不依赖外部字体、图标库或 CDN。
 
 <p align="center">
-  <img src="docs/screenshots/home-light.png" alt="xlike 时间线首页 · 浅色" width="49%">
-  <img src="docs/screenshots/home-dark.png" alt="xlike 时间线首页 · 深色" width="49%">
+  <img src="docs/screenshots/home-light.png" alt="xlike 主页 · 浅色" width="49%">
+  <img src="docs/screenshots/home-dark.png" alt="xlike 主页 · 深色" width="49%">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home-mobile.png" alt="xlike 移动端首页" width="32%">
+  <img src="docs/screenshots/home-mobile.png" alt="xlike 移动端主页" width="32%">
   <img src="docs/screenshots/fragments-mobile.png" alt="xlike 移动端碎片页" width="32%">
   <img src="docs/screenshots/fragment-detail-mobile.png" alt="xlike 移动端碎片详情页" width="32%">
 </p>
-
-> 截图拍摄于早期版本，最新界面请运行本地预览查看。
 
 ## 特性
 
