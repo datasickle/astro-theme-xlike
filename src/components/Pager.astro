@@ -1,0 +1,40 @@
+---
+import { UI } from '../config';
+import Icon from './Icon.astro';
+
+interface Props {
+  page: number;
+  totalPages: number;
+  ariaLabel?: string;
+  /** 第 1 页的地址；分页页地址为 `<base>page/N/` */
+  base?: string;
+}
+
+const { page, totalPages, ariaLabel = UI.home.paginationAria, base = '/' } = Astro.props;
+const href = (target: number) =>
+  target <= 1 ? base : `${base.endsWith('/') ? base : `${base}/`}page/${target}/`;
+---
+
+{
+  totalPages > 1 && (
+    <nav class="pager" aria-label={ariaLabel}>
+      {page > 1 ? (
+        <a class="pager-link pager-prev" href={href(page - 1)} rel="prev">
+          <Icon name="arrow-left" size={16} />
+          <span>{UI.home.prev}</span>
+        </a>
+      ) : (
+        <span class="pager-spacer" aria-hidden="true" />
+      )}
+      <span class="pager-status" aria-live="polite">{UI.home.pageLabel(page, totalPages)}</span>
+      {page < totalPages ? (
+        <a class="pager-link pager-next" href={href(page + 1)} rel="next">
+          <span>{UI.home.next}</span>
+          <Icon name="arrow-right" size={16} />
+        </a>
+      ) : (
+        <span class="pager-spacer" aria-hidden="true" />
+      )}
+    </nav>
+  )
+}

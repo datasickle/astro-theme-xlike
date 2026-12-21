@@ -1,0 +1,145 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Icon from '../../components/Icon.astro';
+import { SITE, UI } from '../../config';
+import {
+  formatFragmentPostMeta,
+  fragmentExcerpt,
+  fragmentHref,
+  getPublishedFragments,
+  type Fragment,
+} from '../../lib/fragments';
+import { getPostTagNames, tagHref } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const fragments = await getPublishedFragments();
+  return fragments.map((fragment, index) => ({
+    params: { slug: fragment.id },
+    props: {
+      fragment,
+      newer: fragments[index - 1],
+      older: fragments[index + 1],
+    },
+  }));
+}
+
+interface Props {
+  fragment: Fragment;
+  newer?: Fragment;
+  older?: Fragment;
+}
+
+const { fragment, newer, older } = Astro.props;
+const { Content } = await render(fragment);
+const { data } = fragment;
+const postTags = await getPostTagNames();
+const title = fragmentExcerpt(fragment, 28) || UI.fragments.detail.fallbackTitle;
+const description = fragmentExcerpt(fragment, 140) || UI.fragments.detail.fallbackDescription;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  type="article"
+  article={{
+    publishedTime: data.date.toISOString(),
+  }}
+  noindex
+>
+  <PageHeader
+    title={UI.fragments.detail.pageTitle}
+    back="/fragments/"
+    backLabel={UI.fragments.detail.back}
+    variant="post"
+  />
+
+  <article class="fragment-detail" aria-labelledby="fragment-detail-title">
+    <h1 class="sr-only" id="fragment-detail-title">{title}</h1>
+
+    <header class="fragment-detail-header">
+      <a
+        class="fragment-detail-author"
+        href="/about/"
+        aria-label={UI.chrome.aboutAuthor(SITE.author.name)}
+      >
+        <img src={SITE.author.avatar} alt="" width="40" height="40" />
+        <span class="fragment-detail-author-name">{SITE.author.name}</span>
+      </a>
+    </header>
+
+    <div class="article-body fragment-detail-body"><Content /></div>
+
+    <div class="fragment-detail-date">
+      <time datetime={data.date.toISOString()}>{formatFragmentPostMeta(data.date)}</time>
+    </div>
+
+    {
+      data.tags.length > 0 && (
+        <ul
+          class="post-tags fragment-tags fragment-detail-tags"
+          aria-label={UI.fragments.detail.tagsAria}
+        >
+          {data.tags.map((tag) => (
+            <li>
+              {postTags.has(tag) ? (
+                <a class="tag-chip" href={tagHref(tag)}>#{tag}</a>
+              ) : (
+                <span class="tag-chip fragment-tag-static">#{tag}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    <footer class="fragment-detail-footer">
+      <button
+        type="button"
+        class="fragment-share"
+        data-copy-link
+        data-copy-path={fragmentHref(fragment)}
+        aria-label={UI.fragments.detail.shareAria(title)}
+        title={UI.copyLink}
+      >
+        <Icon name="share" size={19} /><span class="sr-only">{UI.share}</span>
+      </button>
+    </footer>
+  </article>
+
+  {
+    (newer || older) && (
+      <nav class="fragment-more" aria-label={UI.fragments.detail.navAria}>
+        <div class="fragment-more-grid">
+          {newer && (
+            <a
+              class="fragment-more-card fragment-more-prev"
+              href={fragmentHref(newer)}
+              aria-label={UI.fragments.detail.newerAria(fragmentExcerpt(newer, 56))}
+            >
+              <span class="fragment-more-kind">
+                <Icon name="arrow-left" size={15} strokeWidth={2} />
+                <span>{UI.fragments.detail.newer}</span>
+              </span>
+              <span class="fragment-more-text">{fragmentExcerpt(newer, 56)}</span>
+            </a>
+          )}
+          {older && (
+            <a
+              class="fragment-more-card fragment-more-next"
+              href={fragmentHref(older)}
+              aria-label={UI.fragments.detail.olderAria(fragmentExcerpt(older, 56))}
+            >
+              <span class="fragment-more-kind">
+                <span>{UI.fragments.detail.older}</span>
+                <Icon name="arrow-right" size={15} strokeWidth={2} />
+              </span>
+              <span class="fragment-more-text">{fragmentExcerpt(older, 56)}</span>
+            </a>
+          )}
+        </div>
+      </nav>
+    )
+  }
+</BaseLayout>

@@ -1,0 +1,410 @@
+---
+import { FOOTER_LINKS, SITE, SIDEBAR_TOPIC_COUNT, UI } from '../config';
+import { getPublishedFragments } from '../lib/fragments';
+import { getPublishedPosts, getTagStats, tagHref } from '../lib/posts';
+import Icon from './Icon.astro';
+
+const allFragments = await getPublishedFragments();
+const posts = await getPublishedPosts();
+const tagStats = getTagStats(posts);
+const tagCount = tagStats.length;
+const topics = tagStats.slice(0, SIDEBAR_TOPIC_COUNT);
+const year = new Date().getFullYear();
+---
+
+<div class="right-panel">
+  <form class="search-box" action="/search/" method="get" role="search" data-suggest-form>
+    <Icon name="search" size={19} class="search-box-icon" />
+    <input
+      type="search"
+      name="q"
+      placeholder={UI.sidebar.searchPlaceholder}
+      aria-label={UI.sidebar.searchAria}
+      autocomplete="off"
+      spellcheck="false"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded="false"
+      aria-controls="sidebar-search-suggestions"
+      data-suggest-input
+    />
+    <div class="search-suggest" data-suggest-panel hidden>
+      <p class="search-suggest-head" data-suggest-count></p>
+      <div
+        class="search-suggest-list"
+        id="sidebar-search-suggestions"
+        role="listbox"
+        aria-label={UI.sidebar.suggestLabel}
+        data-suggest-list
+      >
+      </div>
+      <p class="search-suggest-empty" data-suggest-empty hidden>{UI.sidebar.suggestEmpty}</p>
+      <a class="search-suggest-all" href="/search/" data-suggest-all>
+        <span>{UI.sidebar.suggestAll}</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </form>
+
+  <section class="side-card profile-card" aria-labelledby="profile-card-title">
+    <div class="author-top">
+      <a href="/about/" aria-label={UI.chrome.aboutAuthor(SITE.author.name)}>
+        <img class="avatar-48" src={SITE.author.avatar} alt="" width="48" height="48" loading="lazy" />
+      </a>
+      <div class="author-names">
+        <h2 class="author-name" id="profile-card-title">{SITE.author.name}</h2>
+      </div>
+    </div>
+    <p class="author-bio">{SITE.author.bio}</p>
+    <div class="author-stats">
+      <span><strong>{posts.length}</strong> {UI.sidebar.postsCount(posts.length)}</span>
+      <span><strong>{allFragments.length}</strong> {UI.sidebar.fragmentsCount(allFragments.length)}</span>
+      <span><strong>{tagCount}</strong> {UI.footer.tags}</span>
+    </div>
+    <div class="profile-subscribe">
+      <p class="eyebrow">{UI.sidebar.subscribeEyebrow}</p>
+      <h3>{UI.sidebar.subscribeTitle}</h3>
+      <p>{UI.sidebar.subscribeBody}</p>
+      <a class="btn btn-primary btn-block" href="/rss.xml">
+        <Icon name="rss" size={17} strokeWidth={2} /> {UI.sidebar.subscribeButton}
+      </a>
+    </div>
+  </section>
+
+  <section class="side-card topics-card" aria-labelledby="topics-title">
+    <div class="side-heading">
+      <h2 id="topics-title">{UI.sidebar.topicsHeading}</h2>
+      <span class="side-kicker">{UI.sidebar.topicsKicker(tagCount)}</span>
+    </div>
+    {
+      topics.length > 0 ? (
+        <>
+          <div class="topic-list">
+            {topics.map((tag) => (
+              <a class="topic-row" href={tagHref(tag.name)}>
+                <span class="topic-name">
+                  <span class="topic-hash" aria-hidden="true">#</span>
+                  {tag.name}
+                </span>
+                <span class="topic-count">{UI.tags.count(tag.count)}</span>
+              </a>
+            ))}
+          </div>
+          <a class="side-more" href="/tags/">
+            {UI.sidebar.topicsMore} <Icon name="arrow-right" size={14} />
+          </a>
+        </>
+      ) : (
+        <p class="topics-empty">{UI.sidebar.topicsEmpty}</p>
+      )
+    }
+  </section>
+
+  <footer class="side-footer">
+    <span>© {year} {SITE.title}</span>
+    {FOOTER_LINKS.map((link) => <a href={link.href}>{link.label}</a>)}
+  </footer>
+</div>
+
+<script>
+  import { UI } from '../config';
+
+  interface SearchIndexItem {
+    kind: 'post' | 'fragment';
+    href: string;
+    title: string;
+    date: string;
+    dateTime: string;
+    tags: string[];
+    excerpt: string;
+    text: string;
+  }
+
+  const MAX_SUGGESTIONS = 5;
+  const form = document.querySelector<HTMLFormElement>('[data-suggest-form]');
+  const input = form?.querySelector<HTMLInputElement>('[data-suggest-input]');
+  const panel = form?.querySelector<HTMLElement>('[data-suggest-panel]');
+  const list = form?.querySelector<HTMLElement>('[data-suggest-list]');
+  const count = form?.querySelector<HTMLElement>('[data-suggest-count]');
+  const empty = form?.querySelector<HTMLElement>('[data-suggest-empty]');
+  const allLink = form?.querySelector<HTMLAnchorElement>('[data-suggest-all]');
+
+  if (form && input && panel && list && count && empty && allLink) {
+    setupSearchSuggest(form, input, panel, list, count, empty, allLink);
+  }
+
+  function setupSearchSuggest(
+    form: HTMLFormElement,
+    input: HTMLInputElement,
+    panel: HTMLElement,
+    list: HTMLElement,
+    count: HTMLElement,
+    empty: HTMLElement,
+    allLink: HTMLAnchorElement,
+  ) {
+    let index: SearchIndexItem[] | null = null;
+    let loading: Promise<SearchIndexItem[] | null> | null = null;
+    let matches: SearchIndexItem[] = [];
+    let active = -1;
+    let composing = false;
+    let timer = 0;
+
+    function ensureIndex(): Promise<SearchIndexItem[] | null> {
+      if (index) return Promise.resolve(index);
+      if (!loading) {
+        loading = fetch('/search-index.json')
+          .then((response) => {
+            if (!response.ok) throw new Error(`search index: ${response.status}`);
+            return response.json() as Promise<SearchIndexItem[]>;
+          })
+          .then((items) => {
+            index = Array.isArray(items) ? items : [];
+            return index;
+          })
+          .catch(() => {
+            loading = null;
+            return null;
+          });
+      }
+      return loading;
+    }
+
+    function escapeRegExp(value: string): string {
+      return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function queryWords(query: string): string[] {
+      return Array.from(new Set(query.toLowerCase().split(/\s+/).filter(Boolean))).sort(
+        (a, b) => b.length - a.length,
+      );
+    }
+
+    function appendHighlighted(parent: HTMLElement, text: string, words: string[]) {
+      if (!text) return;
+      if (!words.length) {
+        parent.append(document.createTextNode(text));
+        return;
+      }
+      const pattern = new RegExp(`(${words.map(escapeRegExp).join('|')})`, 'gi');
+      const wordSet = new Set(words);
+      text.split(pattern).forEach((part) => {
+        if (!part) return;
+        if (wordSet.has(part.toLowerCase())) {
+          const mark = document.createElement('mark');
+          mark.textContent = part;
+          parent.append(mark);
+        } else {
+          parent.append(document.createTextNode(part));
+        }
+      });
+    }
+
+    function makeSnippet(text: string, words: string[]): string {
+      const clean = text.replace(/\s+/g, ' ').trim();
+      if (!clean) return '';
+      const lower = clean.toLowerCase();
+      let position = -1;
+      words.forEach((word) => {
+        const found = lower.indexOf(word);
+        if (found !== -1 && (position === -1 || found < position)) position = found;
+      });
+      if (position === -1) {
+        return clean.length > 92 ? `${clean.slice(0, 92).trimEnd()}…` : clean;
+      }
+      const maxLength = 96;
+      let start = Math.max(0, position - 24);
+      let end = Math.min(clean.length, start + maxLength);
+      if (end - position < 32) {
+        end = Math.min(clean.length, position + 48);
+        start = Math.max(0, end - maxLength);
+      }
+      const snippet = clean.slice(start, end).trim();
+      return `${start > 0 ? '…' : ''}${snippet}${end < clean.length ? '…' : ''}`;
+    }
+
+    function closePanel() {
+      panel.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+      active = -1;
+      matches = [];
+    }
+
+    function setActive(next: number) {
+      active = next;
+      const options = Array.from(list.querySelectorAll<HTMLElement>('.search-suggest-item'));
+      options.forEach((option, i) => {
+        const selected = i === active;
+        option.classList.toggle('is-active', selected);
+        option.setAttribute('aria-selected', String(selected));
+      });
+      if (active >= 0 && options[active]) {
+        input.setAttribute('aria-activedescendant', options[active].id);
+        options[active].scrollIntoView({ block: 'nearest' });
+      } else {
+        input.removeAttribute('aria-activedescendant');
+      }
+    }
+
+    function render(query: string) {
+      if (!index) return;
+      const words = queryWords(query);
+      if (!query || !words.length) {
+        closePanel();
+        return;
+      }
+      const allMatches = index.filter((item) =>
+        words.every((word) => item.text.includes(word)),
+      );
+      const found = allMatches.slice(0, MAX_SUGGESTIONS);
+      matches = found;
+      list.replaceChildren();
+      active = -1;
+      input.removeAttribute('aria-activedescendant');
+      allLink.href = `/search/?q=${encodeURIComponent(query)}`;
+      count.hidden = allMatches.length === 0;
+      empty.hidden = allMatches.length > 0;
+      count.textContent = UI.sidebar.suggestFound(allMatches.length);
+
+      found.forEach((item, i) => {
+        const option = document.createElement('a');
+        option.className = 'search-suggest-item';
+        option.href = item.href;
+        option.id = `sidebar-search-option-${i}`;
+        option.setAttribute('role', 'option');
+        option.setAttribute('aria-selected', 'false');
+        option.tabIndex = -1;
+
+        const meta = document.createElement('span');
+        meta.className = 'search-suggest-meta';
+        const kind = document.createElement('span');
+        kind.className = 'search-suggest-kind';
+        kind.textContent = item.kind === 'post' ? UI.kind.post : UI.kind.fragment;
+        const date = document.createElement('time');
+        date.className = 'search-suggest-date';
+        date.dateTime = item.dateTime;
+        date.textContent = item.date;
+        meta.append(kind, date);
+        option.append(meta);
+
+        if (item.title) {
+          const title = document.createElement('span');
+          title.className = 'search-suggest-title';
+          appendHighlighted(title, item.title, words);
+          option.append(title);
+        }
+
+        const excerptHasWord = words.some((word) => item.excerpt.toLowerCase().includes(word));
+        const titleHasWord = words.some((word) => item.title.toLowerCase().includes(word));
+        const tagHasWord = words.some((word) =>
+          item.tags.some((tag) => tag.toLowerCase().includes(word)),
+        );
+        const snippetSource =
+          !excerptHasWord && !titleHasWord && tagHasWord
+            ? item.tags.map((tag) => `#${tag}`).join(' ')
+            : item.excerpt;
+        const snippet = document.createElement('span');
+        snippet.className = 'search-suggest-snippet';
+        appendHighlighted(snippet, makeSnippet(snippetSource, words), words);
+        option.append(snippet);
+        list.append(option);
+      });
+
+      panel.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    }
+
+    function refresh(immediate = false) {
+      window.clearTimeout(timer);
+      const run = () => {
+        const query = input.value.trim();
+        if (!query) {
+          closePanel();
+          return;
+        }
+        if (index) {
+          render(query);
+          return;
+        }
+        void ensureIndex().then((items) => {
+          if (items && input.value.trim() === query) render(query);
+        });
+      };
+      if (immediate) run();
+      else timer = window.setTimeout(run, 60);
+    }
+
+    input.addEventListener('focus', () => {
+      if (input.value.trim()) refresh(true);
+      else void ensureIndex();
+    });
+
+    input.addEventListener('compositionstart', () => {
+      composing = true;
+    });
+
+    input.addEventListener('compositionend', () => {
+      composing = false;
+      refresh();
+    });
+
+    input.addEventListener('input', () => {
+      if (composing) return;
+      refresh();
+    });
+
+    input.addEventListener('search', () => {
+      if (!composing) refresh();
+    });
+
+    input.addEventListener('keydown', (event) => {
+      if (event.isComposing || composing) return;
+      if (event.key === 'Escape') {
+        if (!panel.hidden) {
+          event.preventDefault();
+          closePanel();
+        }
+        return;
+      }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        if (!input.value.trim()) return;
+        if (panel.hidden) refresh(true);
+        if (panel.hidden || !matches.length) return;
+        event.preventDefault();
+        const direction = event.key === 'ArrowDown' ? 1 : -1;
+        const next =
+          active === -1
+            ? direction === 1
+              ? 0
+              : matches.length - 1
+            : (active + direction + matches.length) % matches.length;
+        setActive(next);
+        return;
+      }
+      if (event.key === 'Enter' && active >= 0 && matches[active]) {
+        event.preventDefault();
+        window.location.assign(matches[active].href);
+      }
+    });
+
+    form.addEventListener('submit', () => {
+      closePanel();
+    });
+
+    form.addEventListener('focusout', () => {
+      window.setTimeout(() => {
+        if (!form.contains(document.activeElement)) closePanel();
+      }, 0);
+    });
+
+    document.addEventListener('pointerdown', (event) => {
+      if (panel.hidden) return;
+      const target = event.target;
+      if (target instanceof Node && !form.contains(target)) closePanel();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panel.hidden) closePanel();
+    });
+  }
+</script>

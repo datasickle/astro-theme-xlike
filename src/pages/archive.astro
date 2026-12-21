@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Icon from '../components/Icon.astro';
+import { UI } from '../config';
+import { formatDate, postYear } from '../lib/dates';
+import { getPublishedPosts, postHref, readingTime, tagHref } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const totalMinutes = posts.reduce((sum, post) => sum + readingTime(post), 0);
+const first = posts[posts.length - 1];
+const firstDate = first ? formatDate(first.data.date) : '—';
+
+const years = new Map<string, typeof posts>();
+for (const post of posts) {
+  const year = String(postYear(post.data.date));
+  const list = years.get(year) ?? [];
+  list.push(post);
+  years.set(year, list);
+}
+---
+
+<BaseLayout title={UI.archive.title} description={UI.archive.description}>
+  <PageHeader title={UI.archive.title} subtitle={UI.archive.subtitle} />
+
+  <section class="page-hero archive-hero" aria-labelledby="archive-title">
+    <p class="eyebrow">{UI.archive.eyebrow}</p>
+    <h1 id="archive-title">{UI.archive.h1}</h1>
+    <p class="page-hero-desc">{UI.archive.body}</p>
+    <dl class="stats-row">
+      <div>
+        <dt>{UI.archive.statsPosts}</dt>
+        <dd>{posts.length}{UI.archive.postUnit && <span>{UI.archive.postUnit}</span>}</dd>
+      </div>
+      <div>
+        <dt>{UI.archive.statsReading}</dt>
+        <dd>{totalMinutes}<span>{UI.archive.minuteUnit}</span></dd>
+      </div>
+      <div>
+        <dt>{UI.archive.statsStarted}</dt>
+        <dd class="stat-date">{firstDate}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="archive-list">
+    {
+      Array.from(years.entries()).map(([year, list]) => (
+        <section class="archive-year" aria-labelledby={`year-${year}`}>
+          <h2 id={`year-${year}`}>
+            {year} <span>{UI.archive.yearCount(list.length)}</span>
+          </h2>
+          <ol>
+            {list.map((post) => {
+              const href = postHref(post);
+              return (
+                <li class="archive-row">
+                  <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                  <div class="archive-row-main">
+                    <a class="archive-row-title" href={href}>{post.data.title}</a>
+                    <div class="archive-row-meta">
+                      {post.data.tags.map((tag) => <a href={tagHref(tag)}>#{tag}</a>)}
+                      <span>{readingTime(post)} {UI.archive.minuteUnit}</span>
+                    </div>
+                  </div>
+                  <a class="archive-row-arrow" href={href} aria-label={UI.archive.readAria(post.data.title)}>
+                    <Icon name="arrow-right" size={18} />
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))
+    }
+  </div>
+
+  <div class="feed-end">
+    <span class="feed-end-line" aria-hidden="true"></span>
+    <h2>{UI.archive.endTitle}</h2>
+    <p>
+      <a href="/">{UI.archive.endHome}</a> · <a href="/rss.xml">{UI.archive.endRss}</a>
+    </p>
+  </div>
+</BaseLayout>

@@ -1,0 +1,78 @@
+---
+import { render } from 'astro:content';
+import { SITE, UI } from '../config';
+import { formatFragmentTime } from '../lib/dates';
+import {
+  fragmentExcerpt,
+  fragmentHref,
+  type Fragment,
+} from '../lib/fragments';
+import { getPostTagNames, tagHref } from '../lib/posts';
+import Icon from './Icon.astro';
+
+interface Props {
+  fragment: Fragment;
+  showKind?: boolean;
+}
+
+const { fragment, showKind = false } = Astro.props;
+const { Content } = await render(fragment);
+const href = fragmentHref(fragment);
+const excerpt = fragmentExcerpt(fragment, 36);
+const postTags = await getPostTagNames();
+---
+
+<article class="fragment-card">
+  <a class="fragment-open" href={href} aria-label={UI.fragments.card.openAria(excerpt)}></a>
+  <a class="fragment-avatar" href="/about/" aria-label={UI.chrome.aboutAuthor(SITE.author.name)}>
+    <img
+      src={SITE.author.avatar}
+      alt=""
+      width="42"
+      height="42"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+
+  <div class="fragment-main">
+    <header class="fragment-head">
+      <div class="post-byline">
+        <a class="post-author" href="/about/">{SITE.author.name}</a>
+        <span class="dot" aria-hidden="true">·</span>
+        {
+          showKind && (
+            <>
+              <span class="entry-kind entry-kind--fragment">
+                <Icon name="sparkles" size={13} />{UI.kind.fragment}
+              </span>
+              <span class="dot" aria-hidden="true">·</span>
+            </>
+          )
+        }
+        <time class="fragment-time" datetime={fragment.data.date.toISOString()}>
+          {formatFragmentTime(fragment.data.date)}
+        </time>
+      </div>
+    </header>
+
+    <div class="fragment-text"><Content /></div>
+
+    {
+      fragment.data.tags.length > 0 && (
+        <ul class="post-tags fragment-tags" aria-label={UI.fragments.card.tagsAria}>
+          {fragment.data.tags.map((tag) => (
+            <li>
+              {postTags.has(tag) ? (
+                <a class="tag-chip" href={tagHref(tag)}>#{tag}</a>
+              ) : (
+                <span class="tag-chip fragment-tag-static">#{tag}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+  </div>
+</article>

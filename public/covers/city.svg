@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="城市慢速漫游抽象封面">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#221f4f"/>
+      <stop offset=".38" stop-color="#6d3a78"/>
+      <stop offset=".7" stop-color="#e37a6f"/>
+      <stop offset="1" stop-color="#ffc17f"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff4d2"/>
+      <stop offset=".6" stop-color="#ffd08a"/>
+      <stop offset="1" stop-color="#ff9d6c" stop-opacity=".2"/>
+    </radialGradient>
+    <linearGradient id="river" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd4a3"/>
+      <stop offset=".45" stop-color="#f49b8a"/>
+      <stop offset="1" stop-color="#7161a8"/>
+    </linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8f588f"/>
+      <stop offset="1" stop-color="#5c3f7c"/>
+    </linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2d2356"/>
+      <stop offset="1" stop-color="#161231"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#sky)"/>
+  <circle cx="790" cy="330" r="165" fill="url(#sun)"/>
+  <g stroke="#ffd6a6" stroke-opacity=".28" stroke-width="1">
+    <path d="M0 390 H1200"/><path d="M0 430 H1200"/><path d="M0 470 H1200"/>
+  </g>
+  <g fill="#fff" opacity=".7">
+    <circle cx="120" cy="86" r="1.6"/><circle cx="280" cy="140" r="1.2"/><circle cx="480" cy="64" r="1.8"/>
+    <circle cx="640" cy="120" r="1"/><circle cx="1010" cy="70" r="1.6"/><circle cx="1110" cy="160" r="1.1"/>
+    <circle cx="190" cy="210" r="1"/><circle cx="390" cy="190" r="1.3"/>
+  </g>
+  <path d="M0 470 L 0 410 L 70 410 L 70 445 L 120 445 L 120 380 L 160 380 L 160 350 L 178 350 L 178 380 L 215 380 L 215 428 L 280 428 L 280 392 L 320 392 L 320 420 L 360 420 L 360 370 L 405 370 L 405 345 L 428 345 L 428 420 L 480 420 L 480 400 L 540 400 L 540 435 L 610 435 L 610 396 L 650 396 L 650 368 L 676 368 L 676 396 L 740 396 L 740 425 L 800 425 L 800 402 L 840 402 L 840 430 L 900 430 L 900 388 L 942 388 L 942 412 L 1010 412 L 1010 374 L 1040 374 L 1040 410 L 1100 410 L 1100 430 L 1200 430 L 1200 675 L 0 675 Z" fill="url(#far)" opacity=".8"/>
+  <path d="M0 675 L 0 500 L 50 500 L 50 470 L 96 470 L 96 520 L 150 520 L 150 480 L 210 480 L 210 512 L 260 512 L 260 456 L 320 456 L 320 498 L 390 498 L 390 530 L 470 530 L 470 486 L 520 486 L 520 515 L 590 515 L 590 476 L 650 476 L 650 510 L 720 510 L 720 486 L 780 486 L 780 520 L 840 520 L 840 470 L 900 470 L 900 505 L 980 505 L 980 476 L 1030 476 L 1030 520 L 1080 520 L 1080 500 L 1150 500 L 1150 480 L 1200 480 L 1200 675 Z" fill="url(#near)"/>
+  <path d="M430 675 C 500 610, 640 600, 760 560 C 840 535, 900 500, 980 430 L 1030 430 C 950 520, 880 570, 790 605 C 690 645, 640 660, 610 675 Z" fill="url(#river)" opacity=".92"/>
+  <path d="M480 660 C 570 620, 700 600, 800 562 C 865 535, 920 495, 985 438" fill="none" stroke="#fff1d4" stroke-width="3" opacity=".4" stroke-dasharray="2 16" stroke-linecap="round"/>
+  <g fill="#ffcf96" opacity=".85">
+    <rect x="60" y="536" width="10" height="14" rx="2"/><rect x="76" y="536" width="10" height="14" rx="2"/>
+    <rect x="164" y="536" width="10" height="14" rx="2"/><rect x="180" y="536" width="10" height="14" rx="2"/>
+    <rect x="280" y="526" width="10" height="14" rx="2"/><rect x="296" y="526" width="10" height="14" rx="2"/>
+    <rect x="910" y="530" width="10" height="14" rx="2"/><rect x="926" y="530" width="10" height="14" rx="2"/>
+    <rect x="1060" y="540" width="10" height="14" rx="2"/><rect x="1076" y="540" width="10" height="14" rx="2"/>
+    <rect x="1158" y="524" width="10" height="14" rx="2"/>
+  </g>
+  <g transform="translate(76 100)" font-family="'Segoe UI', 'Microsoft YaHei', sans-serif" fill="#fff5e4">
+    <text x="0" y="0" font-family="Consolas, monospace" font-size="18" letter-spacing="5" opacity=".72">WEEKEND NOTES</text>
+    <text x="-4" y="92" font-size="76" font-weight="800" letter-spacing="-2">城市里的</text>
+    <text x="-4" y="180" font-size="76" font-weight="800" letter-spacing="-2">慢速漫游</text>
+    <text x="2" y="228" font-size="22" opacity=".7" fill="#ffe4c8">没有路线的下午，也许才是最好的路线。</text>
+  </g>
+</svg>

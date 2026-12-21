@@ -1,0 +1,18 @@
+---
+import Timeline from '../../components/Timeline.astro';
+import { FEED_PAGE_SIZE } from '../../config';
+import { getFeedEntries, paginate } from '../../lib/feed';
+
+export async function getStaticPaths() {
+  const entries = await getFeedEntries();
+  const totalPages = paginate(entries, 1, FEED_PAGE_SIZE).totalPages;
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => {
+    const page = index + 2;
+    return { params: { page: String(page) }, props: { page } };
+  });
+}
+
+const { page } = Astro.props;
+---
+
+<Timeline requestedPage={page} />

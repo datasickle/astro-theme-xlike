@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import PostCard from '../components/PostCard.astro';
+import FragmentCard from '../components/FragmentCard.astro';
+import Icon from '../components/Icon.astro';
+import { UI } from '../config';
+import { getSearchEntries } from '../lib/search';
+import { getPublishedPosts, getTagStats } from '../lib/posts';
+
+const items = await getSearchEntries();
+const posts = await getPublishedPosts();
+const fragments = items.filter((item) => item.kind === 'fragment');
+const tags = getTagStats(posts);
+---
+
+<BaseLayout title={UI.search.title} description={UI.search.description}>
+  <PageHeader title={UI.search.title} subtitle={UI.search.subtitle} back="/" showSearch={false} />
+
+  <section class="search-hero" aria-labelledby="search-title">
+    <p class="eyebrow">{UI.search.eyebrow}</p>
+    <h1 id="search-title">{UI.search.h1}</h1>
+    <form class="search-hero-box" action="/search/" method="get" role="search" data-search-form>
+      <Icon name="search" size={21} />
+      <input
+        id="search-input"
+        name="q"
+        type="search"
+        placeholder={UI.search.placeholder}
+        aria-label={UI.search.inputAria}
+        autocomplete="off"
+        data-search-input
+      />
+      <button type="submit" class="btn btn-primary">{UI.search.button}</button>
+    </form>
+    <p class="search-hint">{UI.search.hint}</p>
+    <noscript><p class="search-hint">{UI.search.noJs}</p></noscript>
+  </section>
+
+  <div class="search-chips" aria-label={UI.search.tryLabel}>
+    <span>{UI.search.tryLabel}</span>
+    {
+      tags.slice(0, 7).map((tag) => (
+        <button type="button" class="tag-chip" data-search-suggestion={tag.name}>
+          #{tag.name}
+        </button>
+      ))
+    }
+  </div>
+
+  <p
+    class="search-status"
+    role="status"
+    aria-live="polite"
+    data-search-status
+    data-template-found={UI.search.statusFoundTemplate}
+    data-template-total={UI.search.statusTotalTemplate}
+    data-total-posts={posts.length}
+    data-total-fragments={fragments.length}
+  >
+    {UI.search.statusTotal(posts.length, fragments.length)}
+  </p>
+
+  <div class="search-results" data-search-results>
+    {
+      items.map((item) => (
+        <div class="search-item" data-search-item data-search-text={item.text}>
+          {item.entry.kind === 'post' ? (
+            <PostCard post={item.entry.post} showKind />
+          ) : (
+            <FragmentCard fragment={item.entry.fragment} showKind />
+          )}
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="empty-state" data-search-empty hidden>
+    <span class="empty-icon"><Icon name="search" size={26} /></span>
+    <h2>{UI.search.noResultsTitle}</h2>
+    <p>{UI.search.noResultsBody}</p>
+    <a class="btn btn-outline" href="/archive/">{UI.search.browseArchive}</a>
+  </div>
+
+  <script>
+    const form = document.querySelector<HTMLFormElement>('[data-search-form]');
+    const input = document.querySelector<HTMLInputElement>('[data-search-input]');
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-search-item]'));
+    const status = document.querySelector<HTMLElement>('[data-search-status]');
+    const empty = document.querySelector<HTMLElement>('[data-search-empty]');
+    const suggestions = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-search-suggestion]'));
+    const templateFound = status?.dataset.templateFound ?? '{count} · {query}';
+    const templateTotal = status?.dataset.templateTotal ?? '{posts} · {fragments}';
+    const totalPosts = Number(status?.dataset.totalPosts ?? 0);
+    const totalFragments = Number(status?.dataset.totalFragments ?? 0);
+
+    function fill(template: string, values: Record<string, string | number>): string {
+      return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+        key in values ? String(values[key]) : match,
+      );
+    }
+
+    function applySearch(rawQuery: string, updateUrl = true) {
+      if (!input) return;
+      const query = rawQuery.trim();
+      const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      items.forEach((item) => {
+        const haystack = (item.dataset.searchText ?? item.textContent ?? '').toLowerCase();
+        const matched = words.every((word) => haystack.includes(word));
+        item.hidden = !matched;
+        if (matched) shown += 1;
+      });
+      if (status) {
+        status.textContent = query
+          ? fill(templateFound, { count: shown, query })
+          : fill(templateTotal, { posts: totalPosts, fragments: totalFragments });
+      }
+      if (empty) empty.hidden = shown > 0;
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        if (query) url.searchParams.set('q', query);
+        else url.searchParams.delete('q');
+        history.replaceState(null, '', url);
+      }
+    }
+
+    if (input) {
+      const initial = new URLSearchParams(window.location.search).get('q') ?? '';
+      input.value = initial;
+      applySearch(initial, false);
+      input.addEventListener('input', () => applySearch(input.value));
+    }
+
+    suggestions.forEach((button) => {
+      button.addEventListener('click', () => {
+        if (!input) return;
+        input.value = button.dataset.searchSuggestion ?? '';
+        applySearch(input.value);
+        input.focus();
+      });
+    });
+
+    form?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      applySearch(input?.value ?? '');
+    });
+  </script>
+</BaseLayout>

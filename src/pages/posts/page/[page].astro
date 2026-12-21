@@ -1,0 +1,19 @@
+---
+import PostsPage from '../../../components/PostsPage.astro';
+import { POSTS_PAGE_SIZE } from '../../../config';
+import { paginate } from '../../../lib/feed';
+import { getPublishedPosts } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  const totalPages = paginate(posts, 1, POSTS_PAGE_SIZE).totalPages;
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => {
+    const page = index + 2;
+    return { params: { page: String(page) }, props: { page } };
+  });
+}
+
+const { page } = Astro.props;
+---
+
+<PostsPage requestedPage={page} />

@@ -1,0 +1,36 @@
+{
+  "name": "astro-theme-xlike",
+  "version": "0.3.20",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "xlike — a timeline-first blog theme for Astro, inspired by the three-column social feed layout.",
+  "homepage": "https://github.com/datasickle/astro-theme-xlike#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/datasickle/astro-theme-xlike.git"
+  },
+  "bugs": {
+    "url": "https://github.com/datasickle/astro-theme-xlike/issues"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

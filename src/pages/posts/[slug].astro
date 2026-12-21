@@ -1,0 +1,179 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { SITE, UI } from '../../config';
+import { formatDate, formatShortDate } from '../../lib/dates';
+import {
+  getPublishedPosts,
+  postHref,
+  readingTime,
+  tagHref,
+  type Post,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const { data } = post;
+const minutes = readingTime(post);
+const posts = await getPublishedPosts();
+const index = posts.findIndex((item) => item.id === post.id);
+const newer = index > 0 ? posts[index - 1] : undefined;
+const older = index >= 0 && index < posts.length - 1 ? posts[index + 1] : undefined;
+const related = posts
+  .filter((item) => item.id !== post.id)
+  .map((item) => ({
+    post: item,
+    shared: item.data.tags.filter((tag) => data.tags.includes(tag)).length,
+  }))
+  .filter((item) => item.shared > 0)
+  .sort((a, b) => b.shared - a.shared)
+  .slice(0, 2)
+  .map((item) => item.post);
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  image={data.cover}
+  type="article"
+  rightMode="toc"
+  toc={headings}
+  article={{
+    publishedTime: data.date.toISOString(),
+    modifiedTime: data.updated?.toISOString(),
+    tags: data.tags,
+  }}
+>
+  <header class="feed-header article-topbar">
+    <a class="icon-btn" href="/posts/" aria-label={UI.post.topbarBack} title={UI.post.topbarBack}>
+      <Icon name="arrow-left" size={20} />
+    </a>
+    <span class="page-title">{UI.post.topbarTitle}</span>
+    <span class="article-index">
+      {String(index + 1).padStart(2, '0')} <span>/ {String(posts.length).padStart(2, '0')}</span>
+    </span>
+    <a class="icon-btn" href="/search/" aria-label={UI.search.title} title={UI.search.title}>
+      <Icon name="search" size={20} />
+    </a>
+  </header>
+
+  <article class="article">
+    <header class="article-header">
+      <div class="article-kicker">
+        <span class="kicker-line" aria-hidden="true"></span>
+        {data.tags[0] ? `#${data.tags[0]}` : UI.post.kickerNoTag}
+      </div>
+      <h1>{data.title}</h1>
+      <p class="article-lede">{data.description}</p>
+
+      <div class="article-meta">
+        <a class="article-author" href="/about/">
+          <img src={SITE.author.avatar} alt="" width="40" height="40" />
+          <span class="article-author-text">
+            <span class="article-author-name">{SITE.author.name}</span>
+            <span class="article-author-sub">{formatDate(data.date)}</span>
+          </span>
+        </a>
+        <span class="article-meta-item">
+          <Icon name="clock" size={17} /> {UI.post.minutesRead(minutes)}
+        </span>
+      </div>
+    </header>
+
+    {
+      data.cover && (
+        <figure class="article-cover">
+          <img
+            src={data.cover}
+            alt={data.coverAlt ?? ''}
+            width="1200"
+            height="675"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </figure>
+      )
+    }
+
+    <div class="article-body">
+      <Content />
+    </div>
+
+    <footer class="article-footer">
+      {
+        data.tags.length > 0 && (
+          <div class="article-tags">
+            <span class="article-footer-label">{UI.post.tagsLabel}</span>
+            <ul>
+              {data.tags.map((tag) => (
+                <li>
+                  <a class="tag-chip" href={tagHref(tag)}>#{tag}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+      <div class="article-share">
+        <span>{UI.post.sharePrompt}</span>
+        <button type="button" class="btn btn-outline" data-copy-link>
+          <Icon name="link" size={16} /><span>{UI.copyLink}</span>
+        </button>
+      </div>
+      {
+        data.updated && (
+          <p class="article-updated">{UI.post.updated(formatDate(data.updated))}</p>
+        )
+      }
+    </footer>
+  </article>
+
+  {(newer || older) && (
+    <nav class="post-pager" aria-label={UI.post.pagerAria}>
+      {older && (
+        <a class="pager-card" href={postHref(older)}>
+          <span class="pager-label"><Icon name="arrow-left" size={15} /> {UI.post.prev}</span>
+          <span class="pager-title">{older.data.title}</span>
+        </a>
+      )}
+      {newer && (
+        <a class="pager-card pager-next" href={postHref(newer)}>
+          <span class="pager-label">{UI.post.next} <Icon name="arrow-right" size={15} /></span>
+          <span class="pager-title">{newer.data.title}</span>
+        </a>
+      )}
+    </nav>
+  )}
+
+  {
+    related.length > 0 && (
+      <section class="related-posts" aria-labelledby="related-title">
+        <div class="related-head">
+          <h2 id="related-title">{UI.post.relatedTitle}</h2>
+          <span>{UI.post.relatedKicker}</span>
+        </div>
+        <div class="related-grid">
+          {related.map((item) => (
+            <a class="related-card" href={postHref(item)}>
+              <span class="related-meta">
+                {formatShortDate(item.data.date)} · {UI.post.card.minutes(readingTime(item))}
+              </span>
+              <h3>{item.data.title}</h3>
+              <span class="related-desc">{item.data.description}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="时间线主题抽象封面">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#050b1c"/>
+      <stop offset=".5" stop-color="#0d1a46"/>
+      <stop offset="1" stop-color="#1c0d45"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#86e7ff" stop-opacity=".95"/>
+      <stop offset=".35" stop-color="#4b9dff" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#4b9dff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a9d6ff" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#7f8cff" stop-opacity=".06"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b5ecff"/>
+      <stop offset="1" stop-color="#86a2ff" stop-opacity=".2"/>
+    </linearGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <circle cx="860" cy="160" r="360" fill="url(#sun)" opacity=".8"/>
+  <g stroke="#9cc9ff" stroke-width="1" fill="none" opacity=".2">
+    <circle cx="860" cy="160" r="210"/><circle cx="860" cy="160" r="270"/><circle cx="860" cy="160" r="340"/>
+    <path d="M0 520 H1200 M0 560 H1200 M0 600 H1200"/>
+  </g>
+  <ellipse cx="600" cy="700" rx="720" ry="190" fill="#102b76" opacity=".55" filter="url(#blur)"/>
+  <g transform="translate(420 250) rotate(-9)">
+    <rect x="0" y="0" width="480" height="250" rx="34" fill="url(#card)" stroke="#b6dcff" stroke-opacity=".38" stroke-width="1.5"/>
+    <circle cx="58" cy="58" r="22" fill="#7ad7ff" opacity=".9"/>
+    <rect x="98" y="42" width="118" height="12" rx="6" fill="#d5ecff" opacity=".85"/>
+    <rect x="98" y="64" width="72" height="9" rx="4.5" fill="#a9c9ff" opacity=".5"/>
+    <rect x="42" y="108" width="340" height="14" rx="7" fill="#d8edff" opacity=".7"/>
+    <rect x="42" y="136" width="280" height="14" rx="7" fill="#a7c9ff" opacity=".4"/>
+    <rect x="42" y="164" width="200" height="14" rx="7" fill="#a7c9ff" opacity=".24"/>
+    <circle cx="330" cy="196" r="5" fill="#8fe3ff"/>
+    <circle cx="356" cy="196" r="5" fill="#8fe3ff" opacity=".5"/>
+    <circle cx="382" cy="196" r="5" fill="#8fe3ff" opacity=".25"/>
+  </g>
+  <g transform="translate(210 390) rotate(5)" opacity=".75">
+    <rect x="0" y="0" width="400" height="170" rx="28" fill="#0e1d49" fill-opacity=".62" stroke="#8eb9ff" stroke-opacity=".26" stroke-width="1.5"/>
+    <circle cx="46" cy="46" r="17" fill="#ffb36b"/>
+    <rect x="78" y="34" width="96" height="10" rx="5" fill="#d9e9ff" opacity=".7"/>
+    <rect x="30" y="86" width="290" height="11" rx="5.5" fill="#b3d1ff" opacity=".5"/>
+    <rect x="30" y="110" width="220" height="11" rx="5.5" fill="#b3d1ff" opacity=".28"/>
+  </g>
+  <g transform="translate(700 440) rotate(-4)" opacity=".68">
+    <rect x="0" y="0" width="310" height="130" rx="24" fill="#141b4c" fill-opacity=".7" stroke="#a5bfff" stroke-opacity=".28" stroke-width="1.5"/>
+    <circle cx="38" cy="38" r="13" fill="#b59dff"/>
+    <rect x="62" y="30" width="80" height="9" rx="4.5" fill="#e0eaff" opacity=".65"/>
+    <rect x="26" y="72" width="216" height="10" rx="5" fill="#b9d3ff" opacity=".45"/>
+  </g>
+  <g filter="url(#soft)">
+    <path d="M80 255 C 280 155, 380 330, 560 230 S 880 110, 1120 205" fill="none" stroke="url(#line)" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+  </g>
+  <g fill="#c8ecff">
+    <circle cx="80" cy="255" r="5"/><circle cx="560" cy="230" r="5"/><circle cx="1120" cy="205" r="5"/>
+  </g>
+  <g font-family="'SFMono-Regular', Consolas, monospace" fill="#cfe5ff" letter-spacing="4">
+    <text x="70" y="88" font-size="20" opacity=".8">XLIKE / TIMELINE</text>
+    <text x="70" y="122" font-size="14" opacity=".45">ISSUE 001 — 2026</text>
+  </g>
+</svg>

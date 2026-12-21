@@ -1,0 +1,335 @@
+---
+import '../styles/global.css';
+import { OG_LOCALE, SITE, UI } from '../config';
+import { resolveOgImage } from '../lib/og';
+import LeftRail from '../components/LeftRail.astro';
+import MobileNav from '../components/MobileNav.astro';
+import RightSidebar from '../components/RightSidebar.astro';
+import TocSidebar from '../components/TocSidebar.astro';
+
+interface Props {
+  /** 页面标题（不含站点名）。首页留空即可。 */
+  title?: string;
+  description?: string;
+  /** 社交分享图，默认 /og.png */
+  image?: string;
+  /** og:type，文章详情页传 article */
+  type?: 'website' | 'article';
+  /** 右栏展示信息流侧栏、文章目录，或完全隐藏 */
+  rightMode?: 'sidebar' | 'toc' | 'none';
+  toc?: { depth: number; slug: string; text: string }[];
+  article?: {
+    publishedTime?: string;
+    modifiedTime?: string;
+    tags?: string[];
+  };
+  /** 不从搜索引擎收录，也不进入 RSS / sitemap。 */
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  image,
+  type = 'website',
+  rightMode = 'sidebar',
+  toc = [],
+  article,
+  noindex = false,
+} = Astro.props;
+
+const fullTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} — ${SITE.tagline}`;
+const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const ogImage = resolveOgImage(image);
+const jsonLd = JSON.stringify(
+  article
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: title,
+        description,
+        datePublished: article.publishedTime,
+        dateModified: article.modifiedTime ?? article.publishedTime,
+        author: { '@type': 'Person', name: SITE.author.name },
+        image: ogImage.url,
+        mainEntityOfPage: canonical,
+        keywords: article.tags?.join(', '),
+      }
+    : {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: SITE.title,
+        description: SITE.description,
+        url: SITE.url,
+        inLanguage: SITE.language,
+      },
+).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang={SITE.language} data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author.name} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/rss.xml" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#08090b" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage.url} />
+    <meta property="og:image:type" content={ogImage.type} />
+    {ogImage.width && <meta property="og:image:width" content={String(ogImage.width)} />}
+    {ogImage.height && <meta property="og:image:height" content={String(ogImage.height)} />}
+    <meta property="og:locale" content={OG_LOCALE} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage.url} />
+    {
+      type === 'article' && article && (
+        <>
+          {article.publishedTime && <meta property="article:published_time" content={article.publishedTime} />}
+          {article.modifiedTime && <meta property="article:modified_time" content={article.modifiedTime} />}
+          {article.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
+        </>
+      )
+    }
+
+    <script is:inline>
+      (function () {
+        var theme = 'light';
+        try {
+          var stored = localStorage.getItem('xlike-theme');
+          if (stored === 'dark' || stored === 'light') {
+            theme = stored;
+          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            theme = 'dark';
+          }
+        } catch (error) {
+          /* localStorage 不可用时保持浅色 */
+        }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      })();
+    </script>
+    <script type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body
+    data-ui-copy-failed={UI.copyFailed}
+    data-ui-link-copied={UI.linkCopied}
+    data-ui-copied={UI.copied}
+    data-ui-switch-light={UI.chrome.switchToLight}
+    data-ui-switch-dark={UI.chrome.switchToDark}
+  >
+    <a class="skip-link" href="#main">{UI.skipToContent}</a>
+
+    <div class:list={['app', { 'no-right': rightMode === 'none' }]}>
+      <LeftRail />
+
+      <main id="main" class="feed" tabindex="-1">
+        <slot />
+      </main>
+
+      {
+        rightMode !== 'none' && (
+          <aside
+            class="rail-right"
+            aria-label={rightMode === 'toc' ? UI.chrome.articleTocAndAuthor : UI.chrome.siteInfo}
+          >
+            {
+              rightMode === 'toc' ? (
+                <TocSidebar toc={toc} />
+              ) : (
+                <RightSidebar />
+              )
+            }
+          </aside>
+        )
+      }
+    </div>
+
+    <MobileNav />
+    <div class="toast" role="status" aria-live="polite" data-toast></div>
+
+    <script>
+      const root = document.documentElement;
+      const ui = document.body.dataset;
+
+      /* ---------- 深浅色切换 ---------- */
+      function syncThemeButtons() {
+        const dark = root.dataset.theme === 'dark';
+        document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+          const label = dark ? ui.uiSwitchLight ?? '' : ui.uiSwitchDark ?? '';
+          if (button.hasAttribute('data-theme-switch')) {
+            button.setAttribute('aria-pressed', String(dark));
+            button.setAttribute('title', label);
+            return;
+          }
+          button.setAttribute('aria-label', label);
+          button.setAttribute('title', label);
+        });
+      }
+
+      document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          root.style.colorScheme = next;
+          try {
+            localStorage.setItem('xlike-theme', next);
+          } catch (error) {
+            /* 忽略无痕模式等无法写入存储的情况 */
+          }
+          syncThemeButtons();
+        });
+      });
+      syncThemeButtons();
+
+      /* ---------- 左下角更多菜单 ---------- */
+      const accountMenus = Array.from(document.querySelectorAll<HTMLElement>('[data-account-menu]'));
+
+      function closeAccountMenus(restoreFocus = false) {
+        accountMenus.forEach((menu) => {
+          const trigger = menu.querySelector<HTMLButtonElement>('[data-account-menu-trigger]');
+          const panel = menu.querySelector<HTMLElement>('[data-account-menu-panel]');
+          if (!trigger || !panel || panel.hidden) return;
+          panel.hidden = true;
+          trigger.setAttribute('aria-expanded', 'false');
+          if (restoreFocus) trigger.focus();
+        });
+      }
+
+      accountMenus.forEach((menu) => {
+        const trigger = menu.querySelector<HTMLButtonElement>('[data-account-menu-trigger]');
+        const panel = menu.querySelector<HTMLElement>('[data-account-menu-panel]');
+        if (!trigger || !panel) return;
+
+        trigger.addEventListener('click', () => {
+          const willOpen = panel.hidden;
+          closeAccountMenus();
+          if (!willOpen) return;
+          panel.hidden = false;
+          trigger.setAttribute('aria-expanded', 'true');
+          panel.querySelector<HTMLElement>('[data-theme-toggle]')?.focus();
+        });
+
+        menu.addEventListener('focusout', () => {
+          window.setTimeout(() => {
+            if (panel.hidden || menu.contains(document.activeElement)) return;
+            panel.hidden = true;
+            trigger.setAttribute('aria-expanded', 'false');
+          }, 0);
+        });
+      });
+
+      document.addEventListener('click', (event) => {
+        const target = event.target as Element | null;
+        if (!target?.closest('[data-account-menu]')) closeAccountMenus();
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeAccountMenus(true);
+      });
+
+      /* ---------- 提示条 & 复制链接 ---------- */
+      const toast = document.querySelector<HTMLElement>('[data-toast]');
+      let toastTimer = 0;
+
+      function showToast(message: string) {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('is-visible');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 2200);
+      }
+
+      async function copyText(text: string): Promise<boolean> {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (error) {
+          /* 继续尝试 execCommand 兜底 */
+        }
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        try {
+          const ok = document.execCommand('copy');
+          area.remove();
+          return ok;
+        } catch (error) {
+          area.remove();
+          return false;
+        }
+      }
+
+      document.addEventListener('click', async (event) => {
+        const target = event.target as Element | null;
+        const button = target?.closest<HTMLButtonElement>('[data-copy-link]');
+        if (!button) return;
+        const path = button.dataset.copyPath;
+        const url = path ? new URL(path, window.location.origin).href : window.location.href.split('#')[0];
+        const ok = await copyText(url);
+        if (!ok) {
+          showToast(ui.uiCopyFailed ?? '');
+          return;
+        }
+        showToast(ui.uiLinkCopied ?? '');
+        const label = button.querySelector('span');
+        if (label) {
+          const original = label.textContent ?? '';
+          label.textContent = ui.uiCopied ?? '';
+          window.setTimeout(() => {
+            label.textContent = original;
+          }, 1800);
+        }
+      });
+
+      /* ---------- 文章目录高亮 ---------- */
+      const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+      if (tocLinks.length > 0) {
+        const headings = tocLinks
+          .map((link) => document.getElementById(link.dataset.tocLink ?? ''))
+          .filter((heading): heading is HTMLElement => heading !== null);
+
+        if (headings.length > 0 && 'IntersectionObserver' in window) {
+          const setActive = (id: string) => {
+            tocLinks.forEach((link) => {
+              const active = link.dataset.tocLink === id;
+              link.classList.toggle('is-active', active);
+              if (active) link.setAttribute('aria-current', 'location');
+              else link.removeAttribute('aria-current');
+            });
+          };
+          const observer = new IntersectionObserver(
+            (entries) => {
+              const visible = entries
+                .filter((entry) => entry.isIntersecting)
+                .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+              if (visible[0]) setActive(visible[0].target.id);
+            },
+            { rootMargin: '-84px 0px -68% 0px', threshold: 0 },
+          );
+          headings.forEach((heading) => observer.observe(heading));
+        }
+      }
+    </script>
+  </body>
+</html>

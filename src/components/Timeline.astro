@@ -1,0 +1,63 @@
+---
+import { FEED_PAGE_SIZE, UI } from '../config';
+import { getFeedEntries, paginate } from '../lib/feed';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FragmentCard from './FragmentCard.astro';
+import HomeTabs from './HomeTabs.astro';
+import Icon from './Icon.astro';
+import Pager from './Pager.astro';
+import PostCard from './PostCard.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  requestedPage: number;
+}
+
+const { requestedPage } = Astro.props;
+const entries = await getFeedEntries();
+const paged = paginate(entries, requestedPage, FEED_PAGE_SIZE);
+const isLastPage = paged.page === paged.totalPages;
+const postCount = entries.filter((entry) => entry.kind === 'post').length;
+---
+
+<BaseLayout title={UI.home.pageTitle(paged.page)} description={UI.home.description}>
+  <header class="feed-header home-header">
+    <h1 class="sr-only">{UI.home.heading}</h1>
+    <HomeTabs active="home" entryCount={entries.length} postCount={postCount} />
+    <div class="header-actions">
+      <a class="icon-btn header-search" href="/search/" aria-label={UI.search.title} title={UI.search.title}>
+        <Icon name="search" size={20} />
+      </a>
+      <ThemeToggle compact />
+    </div>
+  </header>
+
+  {paged.items.map((entry) =>
+    entry.kind === 'post' ? <PostCard post={entry.post} showKind /> : <FragmentCard fragment={entry.fragment} showKind />,
+  )}
+
+  {
+    paged.items.length === 0 && (
+      <div class="empty-state">
+        <h2>{UI.home.empty}</h2>
+        <p>
+          <a href="/archive/">{UI.home.endArchive}</a> · <a href="/fragments/">{UI.home.endFragments}</a>
+        </p>
+      </div>
+    )
+  }
+
+  {isLastPage && paged.items.length > 0 && (
+    <div class="feed-end">
+      <span class="feed-end-line" aria-hidden="true"></span>
+      <h2>{UI.home.endTitle}</h2>
+      <p>{UI.home.endBody(paged.total)}</p>
+      <p>
+        <a href="/posts/">{UI.home.endPosts}</a> · <a href="/archive/">{UI.home.endArchive}</a> ·
+        <a href="/fragments/">{UI.home.endFragments}</a> · <a href="/rss.xml">{UI.home.endRss}</a>
+      </p>
+    </div>
+  )}
+
+  <Pager page={paged.page} totalPages={paged.totalPages} />
+</BaseLayout>

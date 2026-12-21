@@ -1,0 +1,63 @@
+---
+import { POSTS_PAGE_SIZE, UI } from '../config';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { paginate } from '../lib/feed';
+import { getPublishedFragments } from '../lib/fragments';
+import { getPublishedPosts } from '../lib/posts';
+import HomeTabs from './HomeTabs.astro';
+import Icon from './Icon.astro';
+import Pager from './Pager.astro';
+import PostCard from './PostCard.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props {
+  requestedPage: number;
+}
+
+const { requestedPage } = Astro.props;
+const posts = await getPublishedPosts();
+const fragments = await getPublishedFragments();
+const paged = paginate(posts, requestedPage, POSTS_PAGE_SIZE);
+const isLastPage = paged.page === paged.totalPages;
+const entryCount = posts.length + fragments.length;
+---
+
+<BaseLayout title={UI.posts.pageTitle(paged.page)} description={UI.posts.description}>
+  <header class="feed-header home-header">
+    <h1 class="sr-only">{UI.posts.title}</h1>
+    <HomeTabs active="posts" entryCount={entryCount} postCount={posts.length} />
+    <div class="header-actions">
+      <a class="icon-btn header-search" href="/search/" aria-label={UI.search.title} title={UI.search.title}>
+        <Icon name="search" size={20} />
+      </a>
+      <ThemeToggle compact />
+    </div>
+  </header>
+
+  {paged.items.map((post) => <PostCard post={post} />)}
+
+  {
+    paged.items.length === 0 && (
+      <div class="empty-state">
+        <h2>{UI.posts.empty}</h2>
+        <p>
+          <a href="/">{UI.posts.emptyTimeline}</a> · <a href="/fragments/">{UI.posts.emptyFragments}</a>
+        </p>
+      </div>
+    )
+  }
+
+  {isLastPage && paged.items.length > 0 && (
+    <div class="feed-end">
+      <span class="feed-end-line" aria-hidden="true"></span>
+      <h2>{UI.posts.endTitle}</h2>
+      <p>{UI.posts.endBody(paged.total)}</p>
+      <p>
+        <a href="/">{UI.posts.endTimeline}</a> · <a href="/fragments/">{UI.posts.endFragments}</a> ·
+        <a href="/archive/">{UI.posts.endArchive}</a>
+      </p>
+    </div>
+  )}
+
+  <Pager page={paged.page} totalPages={paged.totalPages} base="/posts/" ariaLabel={UI.posts.paginationAria} />
+</BaseLayout>

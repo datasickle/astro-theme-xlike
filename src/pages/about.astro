@@ -1,0 +1,58 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, UI } from '../config';
+import { postYear } from '../lib/dates';
+import { getPublishedPosts } from '../lib/posts';
+
+const page = await getEntry('pages', 'about');
+if (!page) throw new Error('缺少 src/content/pages/about.md');
+const { Content } = await render(page);
+const posts = await getPublishedPosts();
+const firstYear = posts.length > 0 ? postYear(posts[posts.length - 1].data.date) : new Date().getFullYear();
+---
+
+<BaseLayout title={page.data.title} description={UI.about.description(SITE.author.name)}>
+  <PageHeader title={UI.footer.about} subtitle={UI.about.subtitle} />
+
+  <article class="about">
+    <header class="about-header">
+      <img class="about-avatar" src={SITE.author.avatar} alt="" width="96" height="96" />
+      <div class="about-intro">
+        <p class="eyebrow">{UI.about.eyebrow}</p>
+        <h1>{UI.about.h1(SITE.author.name)}</h1>
+        <p class="about-lede">{SITE.author.bio}</p>
+      </div>
+    </header>
+
+    <div class="about-facts">
+      {
+        SITE.author.facts.map((fact) => (
+          <span class="about-fact">
+            <Icon name="check" size={15} /> {fact}
+          </span>
+        ))
+      }
+      <span class="about-fact"><Icon name="compass" size={15} /> {SITE.author.location}</span>
+    </div>
+
+    <div class="article-body about-body">
+      <Content />
+    </div>
+
+    <section class="about-contact" aria-labelledby="contact-title">
+      <div>
+        <h2 id="contact-title">{UI.about.contactTitle}</h2>
+        <p>{UI.about.contactBody}</p>
+      </div>
+      <div class="about-contact-actions">
+        <a class="btn btn-primary" href="/rss.xml"><Icon name="rss" size={17} /> {UI.about.rssButton}</a>
+        <a class="btn btn-outline" href="/archive/">{UI.about.archiveButton}</a>
+      </div>
+    </section>
+
+    <p class="about-since">{UI.about.since(SITE.title, firstYear, posts.length)}</p>
+  </article>
+</BaseLayout>

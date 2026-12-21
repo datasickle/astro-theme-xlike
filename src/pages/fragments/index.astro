@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import FragmentCard from '../../components/FragmentCard.astro';
+import Icon from '../../components/Icon.astro';
+import { UI } from '../../config';
+import { getPublishedFragments } from '../../lib/fragments';
+
+const fragments = await getPublishedFragments();
+---
+
+<BaseLayout title={UI.fragments.title} description={UI.fragments.description}>
+  <PageHeader title={UI.fragments.title} subtitle={UI.fragments.subtitle} />
+
+  <section class="page-hero fragments-hero" aria-labelledby="fragments-title">
+    <p class="eyebrow">{UI.fragments.eyebrow}</p>
+    <h1 id="fragments-title">{UI.fragments.h1}</h1>
+    <p class="page-hero-desc">{UI.fragments.body}</p>
+    <p class="fragments-hero-meta">
+      <Icon name="sparkles" size={15} /> {UI.fragments.meta(fragments.length)}
+    </p>
+  </section>
+
+  {
+    fragments.length > 0 ? (
+      <div class="fragment-feed">
+        {fragments.map((fragment) => <FragmentCard fragment={fragment} />)}
+      </div>
+    ) : (
+      <div class="empty-state">
+        <div class="empty-icon"><Icon name="sparkles" size={28} /></div>
+        <h2>{UI.fragments.emptyTitle}</h2>
+        <p>{UI.fragments.emptyBody}</p>
+      </div>
+    )
+  }
+
+  <div class="feed-end">
+    <span class="feed-end-line" aria-hidden="true"></span>
+    <h2>{UI.fragments.endTitle}</h2>
+    <p>
+      <a href="/posts/">{UI.fragments.endHome}</a> · <a href="/archive/">{UI.fragments.endArchive}</a> ·
+      <a href="/rss.xml">{UI.fragments.endRss}</a>
+    </p>
+  </div>
+</BaseLayout>

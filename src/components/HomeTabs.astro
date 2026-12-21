@@ -1,0 +1,30 @@
+---
+import { UI } from '../config';
+
+interface Props {
+  active: 'home' | 'posts';
+  entryCount: number;
+  postCount: number;
+}
+
+const { active, entryCount, postCount } = Astro.props;
+---
+
+<nav class="home-tabs" aria-label={UI.home.tabsAria}>
+  <a
+    class:list={['feed-tab', { 'is-active': active === 'home' }]}
+    href="/"
+    aria-current={active === 'home' ? 'page' : undefined}
+  >
+    <span>{UI.home.tabHome}</span>
+    <span class="tab-count">{entryCount}</span>
+  </a>
+  <a
+    class:list={['feed-tab', { 'is-active': active === 'posts' }]}
+    href="/posts/"
+    aria-current={active === 'posts' ? 'page' : undefined}
+  >
+    <span>{UI.home.tabPosts}</span>
+    <span class="tab-count">{postCount}</span>
+  </a>
+</nav>

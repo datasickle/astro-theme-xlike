@@ -1,0 +1,110 @@
+---
+import { SITE, UI } from '../config';
+import { formatShortDate } from '../lib/dates';
+import {
+  postHref,
+  readingTime,
+  tagHref,
+  type Post,
+} from '../lib/posts';
+import Icon from './Icon.astro';
+
+interface Props {
+  post: Post;
+  showKind?: boolean;
+}
+
+const { post, showKind = false } = Astro.props;
+const { data } = post;
+const href = postHref(post);
+const minutes = readingTime(post);
+---
+
+<article class="post">
+  <a class="post-open" href={href} tabindex="-1" aria-hidden="true"></a>
+  <div class="post-avatar">
+    <a href={href} aria-label={UI.post.card.readAria(data.title)}>
+      <img
+        src={SITE.author.avatar}
+        alt=""
+        width="48"
+        height="48"
+        loading="lazy"
+        decoding="async"
+      />
+    </a>
+  </div>
+
+  <div class="post-main">
+    <header class="post-head">
+      <div class="post-byline">
+        <a class="post-author" href="/about/">{SITE.author.name}</a>
+        <span class="dot" aria-hidden="true">·</span>
+        {
+          showKind && (
+            <>
+              <span class="entry-kind entry-kind--post">
+                <Icon name="book-open" size={13} />{UI.kind.post}
+              </span>
+              <span class="dot" aria-hidden="true">·</span>
+            </>
+          )
+        }
+        <time datetime={data.date.toISOString()}>{formatShortDate(data.date)}</time>
+      </div>
+      <a class="post-more" href={href} aria-label={UI.post.card.openAria(data.title)}>
+        <Icon name="ellipsis" size={18} />
+      </a>
+    </header>
+
+    <h2 class="post-title"><a href={href}>{data.title}</a></h2>
+    <p class="post-excerpt">{data.description}</p>
+
+    {
+      data.cover && (
+        <a class="post-cover" href={href} aria-label={UI.post.card.readAria(data.title)} tabindex="-1">
+          <img
+            src={data.cover}
+            alt={data.coverAlt ?? ''}
+            width="1200"
+            height="675"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="cover-tag">
+            <Icon name="book-open" size={13} /> {UI.post.card.coverMeta(minutes)}
+          </span>
+        </a>
+      )
+    }
+
+    {
+      data.tags.length > 0 && (
+        <ul class="post-tags" aria-label={UI.post.card.tagsAria}>
+          {data.tags.map((tag) => (
+            <li>
+              <a class="tag-chip" href={tagHref(tag)}>#{tag}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    <footer class="post-actions">
+      <div class="post-actions-left">
+        <span class="action action-static">
+          <Icon name="clock" size={18} /><span>{UI.post.card.minutes(minutes)}</span>
+        </span>
+      </div>
+      <button
+        type="button"
+        class="action"
+        data-copy-link
+        data-copy-path={href}
+        aria-label={UI.post.card.copyAria(data.title)}
+      >
+        <Icon name="share" size={18} /><span>{UI.share}</span>
+      </button>
+    </footer>
+  </div>
+</article>

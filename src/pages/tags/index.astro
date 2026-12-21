@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Icon from '../../components/Icon.astro';
+import { UI } from '../../config';
+import { getPublishedPosts, getTagStats, tagHref } from '../../lib/posts';
+
+const posts = await getPublishedPosts();
+const stats = getTagStats(posts).map((tag) => ({
+  ...tag,
+  latest: posts.find((post) => post.data.tags.includes(tag.name)),
+}));
+---
+
+<BaseLayout title={UI.tags.title} description={UI.tags.description}>
+  <PageHeader title={UI.tags.title} subtitle={UI.tags.subtitle} />
+
+  <section class="page-hero tag-hero" aria-labelledby="tags-title">
+    <p class="eyebrow">{UI.tags.eyebrow}</p>
+    <h1 id="tags-title">{UI.tags.h1}</h1>
+    <p class="page-hero-desc">{UI.tags.body}</p>
+  </section>
+
+  <div class="tag-grid">
+    {
+      stats.map((tag, index) => (
+        <a
+          class:list={['tag-card', { 'is-lead': index === 0 }]}
+          href={tagHref(tag.name)}
+          style={`--tag-shade: ${(index % 5) * 22}deg`}
+        >
+          <span class="tag-card-top">
+            <span class="tag-card-index">{String(index + 1).padStart(2, '0')}</span>
+            <span class="tag-card-hash" aria-hidden="true">#</span>
+          </span>
+          <span class="tag-card-name">{tag.name}</span>
+          {tag.latest && <span class="tag-card-latest">{tag.latest.data.description}</span>}
+          <span class="tag-card-foot">
+            <span>{UI.tags.count(tag.count)}</span>
+            <span class="tag-card-arrow"><Icon name="arrow-right" size={19} /></span>
+          </span>
+        </a>
+      ))
+    }
+  </div>
+
+  <div class="feed-end">
+    <span class="feed-end-line" aria-hidden="true"></span>
+    <h2>{UI.tags.endTitle}</h2>
+    <p>
+      {UI.tags.endBefore}<a href="/search/">{UI.tags.endSearch}</a>{UI.tags.endMiddle}<a
+        href="/archive/"
+      >{UI.tags.endArchive}</a>{UI.tags.endAfter}
+    </p>
+  </div>
+</BaseLayout>

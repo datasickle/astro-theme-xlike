@@ -1,0 +1,42 @@
+---
+import { FOOTER_LINKS, SITE, UI } from '../config';
+import Icon from './Icon.astro';
+
+interface Props {
+  toc: { depth: number; slug: string; text: string }[];
+}
+
+const { toc } = Astro.props;
+const items = toc.filter((item) => item.depth <= 3);
+const year = new Date().getFullYear();
+---
+
+<div class="right-panel">
+  {
+    items.length > 0 && (
+      <nav class="side-card toc-card" aria-label={UI.toc.aria}>
+        <p class="toc-eyebrow">
+          <Icon name="book-open" size={15} /> {UI.toc.eyebrow}
+        </p>
+        <ol class="toc-list">
+          {items.map((item) => (
+            <li class:list={{ 'is-deep': item.depth === 3 }}>
+              <a href={`#${item.slug}`} data-toc-link={item.slug}>
+                {item.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )
+  }
+
+  <a class="side-card back-home-link" href="/">
+    <Icon name="arrow-left" size={15} /> {UI.toc.back}
+  </a>
+
+  <footer class="side-footer">
+    <span>© {year} {SITE.title}</span>
+    {FOOTER_LINKS.map((link) => <a href={link.href}>{link.label}</a>)}
+  </footer>
+</div>

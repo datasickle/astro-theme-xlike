@@ -1,0 +1,48 @@
+---
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { UI } from '../config';
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  /** 返回按钮指向的地址；不传或传空字符串则不显示返回按钮。 */
+  back?: string;
+  backLabel?: string;
+  /** post：帖子详情顶栏，放大标题并留出更宽的标题间距。 */
+  variant?: 'default' | 'post';
+  /** 是否在页头提供搜索入口；搜索页自身已有搜索框时关闭。 */
+  showSearch?: boolean;
+}
+
+const {
+  title,
+  subtitle,
+  back = '',
+  backLabel = UI.toc.back,
+  variant = 'default',
+  showSearch = true,
+} = Astro.props;
+---
+
+<header class:list={['feed-header', 'page-header', { 'page-header--post': variant === 'post' }]}>
+  {back && (
+    <a class="icon-btn" href={back} aria-label={backLabel} title={backLabel}>
+      <Icon name="arrow-left" size={20} />
+    </a>
+  )}
+  <div class="page-heading">
+    <span class="page-title">{title}</span>
+    {subtitle && <span class="page-subtitle">{subtitle}</span>}
+  </div>
+  <div class="header-actions">
+    {
+      showSearch && (
+        <a class="icon-btn header-search" href="/search/" aria-label={UI.search.title} title={UI.search.title}>
+          <Icon name="search" size={20} />
+        </a>
+      )
+    }
+    <ThemeToggle compact />
+  </div>
+</header>

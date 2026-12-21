@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+import { UI } from '../config';
+
+interface Props {
+  /** 只显示图标，用于顶栏等空间有限的场合。 */
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['theme-toggle', { 'is-compact': compact }]}
+  data-theme-toggle
+  aria-label={UI.chrome.toggleTheme}
+  title={UI.chrome.toggleTheme}
+>
+  <span class="tg-icon tg-to-dark"><Icon name="moon" size={20} /></span>
+  <span class="tg-icon tg-to-light"><Icon name="sun" size={20} /></span>
+  {!compact && (
+    <span class="tg-text">
+      <span class="tg-text-to-dark">{UI.chrome.darkMode}</span>
+      <span class="tg-text-to-light">{UI.chrome.lightMode}</span>
+    </span>
+  )}
+</button>

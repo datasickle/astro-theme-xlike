@@ -1,0 +1,76 @@
+---
+import { NAV, SITE, UI } from '../config';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+
+const current = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === '/'
+    ? current === '/' ||
+      current.startsWith('/page/') ||
+      current === '/posts' ||
+      current.startsWith('/posts/')
+    : current === href || current.startsWith(href);
+---
+
+<header class="rail-left" aria-label={UI.chrome.siteNav}>
+  <div class="rail-inner">
+    <div class="rail-top">
+      <div class="rail-brand"><Logo wordmark label={SITE.railTitle} /></div>
+      <nav class="rail-nav" aria-label={UI.chrome.primaryNav}>
+        {
+          NAV.map((item) => (
+            <a
+              class:list={['rail-link', { 'is-active': isActive(item.href) }]}
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              title={item.label}
+            >
+              <Icon name={item.icon} size={26} />
+              <span class="rail-label">{item.label}</span>
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+
+    <div class="rail-bottom">
+      <div class="rail-account">
+        <a class="rail-user" href="/about/" title={UI.chrome.aboutAuthor(SITE.author.name)}>
+          <img src={SITE.author.avatar} alt="" width="40" height="40" />
+          <span class="rail-user-text">
+            <strong>{SITE.author.name}</strong>
+          </span>
+        </a>
+        <div class="rail-account-menu" data-account-menu>
+          <button
+            type="button"
+            class="rail-more"
+            data-account-menu-trigger
+            aria-label={UI.chrome.moreOptions}
+            aria-expanded="false"
+            aria-controls="rail-account-menu"
+            title={UI.chrome.moreOptions}
+          >
+            <Icon name="ellipsis" size={18} />
+          </button>
+          <div class="account-popover" id="rail-account-menu" data-account-menu-panel hidden>
+            <p class="account-popover-label">{UI.chrome.appearance}</p>
+            <button
+              type="button"
+              class="account-menu-item"
+              data-theme-toggle
+              data-theme-switch
+              aria-pressed="false"
+              title={UI.chrome.switchToDark}
+            >
+              <Icon name="moon" size={18} />
+              <span class="account-menu-label">{UI.chrome.darkMode}</span>
+              <span class="theme-switch" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
