@@ -1,305 +1,167 @@
-# xlike · Astro 时间线博客主题
+# xlike
 
 **把博客写成一条信息流。**
 
-xlike 是一个为独立写作者打造的 Astro 博客主题。它借鉴了 X（Twitter）的三栏信息流布局：**左边是方向，中间是内容，右边是语境**。首页把文章和碎片放进同一条按时间排列的信息流并分页呈现，碎片也保留自己的独立列表与详情页。没有算法、没有无限下拉，只有时间、文字和舒服的阅读体验。
+xlike 是一个基于 Astro 的静态博客主题，采用 X（Twitter）风格的三栏信息流布局：左侧导航、中间时间线、右侧搜索与作者信息。首页把文章和碎片放进同一条按时间排列的信息流，支持深浅主题、标签、归档、站内搜索、RSS 和 sitemap。
 
-纯静态输出，无 UI 框架运行时，不依赖任何外部字体、图标库或 CDN。
+纯静态输出，不需要 UI 框架运行时，也不依赖外部字体、图标库或 CDN。
 
 <p align="center">
-  <img src="docs/screenshots/home-light.png" alt="xlike 文章首页 · 浅色，最新 5 篇 / 全部 8 篇" width="49%">
-  <img src="docs/screenshots/home-dark.png" alt="xlike 文章首页 · 深色" width="49%">
+  <img src="docs/screenshots/home-light.png" alt="xlike 时间线首页 · 浅色" width="49%">
+  <img src="docs/screenshots/home-dark.png" alt="xlike 时间线首页 · 深色" width="49%">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/fragments-light.png" alt="xlike 碎片页 · 浅色" width="49%">
-  <img src="docs/screenshots/post-light.png" alt="xlike 文章页" width="49%">
+  <img src="docs/screenshots/home-mobile.png" alt="xlike 移动端首页" width="32%">
+  <img src="docs/screenshots/fragments-mobile.png" alt="xlike 移动端碎片页" width="32%">
+  <img src="docs/screenshots/fragment-detail-mobile.png" alt="xlike 移动端碎片详情页" width="32%">
 </p>
 
-<p align="center">
-  <img src="docs/screenshots/home-mobile.png" alt="xlike 移动端首页" width="24%">
-  <img src="docs/screenshots/fragments-mobile.png" alt="xlike 移动端碎片页" width="24%">
-  <img src="docs/screenshots/fragment-detail-mobile.png" alt="xlike 移动端碎片详情页" width="24%">
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/fragment-detail-light.png" alt="xlike 碎片详情页 · 浅色" width="49%">
-  <img src="docs/screenshots/fragment-detail-dark.png" alt="xlike 碎片详情页 · 深色" width="49%">
-</p>
-
-> 文档截图拍摄于 v0.2 阶段；v0.3 将首页改为文章与碎片混排的统一时间线，界面变化见下方验证记录。
+> 截图拍摄于早期版本，最新界面请运行本地预览查看。
 
 ## 特性
 
-- **三栏时间线**：左侧导航、中间信息流、右侧搜索 / 作者与 RSS 合并卡片 / 话题标签；窄屏自动隐藏右栏并切换为移动端底部导航。
-- **统一时间线首页**：文章和碎片按时间混排，每页 `FEED_PAGE_SIZE`（默认 8）条，通过 `/page/2/`、`/page/3/`……分页；首屏 HTML 只包含当前页内容。页头不重复承担全站工具栏：>1010 px 只保留标题，搜索在右栏、主题在左下角菜单；701–1010 px 右栏隐藏后页头补一个搜索图标；≤700 px 左右栏都隐藏，页头同时保留搜索与主题两个图标，底部导航不再重复放搜索入口（搜索页自身已有输入框，因此那里的页头只显示主题）。由于时间线混排了两种内容，卡片作者行内以轻量的图标 + 文字标出「文章」（强调色）或「碎片」（次要文字色），样式贴近 X 的灰色元信息，不使用抢眼的大色块；`/posts/`、`/fragments/` 等单一类型列表不再重复显示该标识。文章卡片整张可点：摘要、日期、留白和封面都会打开文章；作者、标签与分享按钮各自保持独立入口。
-- **主页与「全部文章」页签**：左侧导航与移动端底部导航只保留「主页」，不再单独列出「文章」；`/` 与 `/posts/` 共用顶部的双页签，左侧「主页」保持文章与碎片混排（分页到 `/page/<n>/`），右侧「全部文章」只列出文章并按时间从新到旧排列（按 `POSTS_PAGE_SIZE` 默认 8 分页到 `/posts/page/<n>/`）。两个页签分别显示全部条目数与文章数，在 `/posts/` 与首页分页上对应页签保持选中；`/posts/` 仍可收下所有文章，文章详情顶栏的返回按钮指向它。
-- **碎片**：一个独立的短内容集合，同时会进入首页、搜索和 RSS。左侧导航进入 `/fragments/`，正文支持 Markdown；每条碎片都有独立详情页 `/fragments/<文件名>/`。碎片可在 frontmatter 中写可选的 `tags`，标签会显示在列表卡片与详情正文下方并链接到对应标签页；标签页只汇总文章。列表卡片采用更接近 X 帖子的排版：作者在正文上方，时间在正文之后。整张卡片都可以点击打开（头像、作者名、标签和正文链接仍保持各自独立可点）；列表卡片不再放分享按钮，分享入口只在点进碎片详情页后提供。
-- **碎片详情**：采用更接近 X 帖子的排版节奏：页头「碎片」为 20 px，正文上方一行是 40 px 头像与作者名，正文为 17 px / 24 px 行高，发布时间以 15 px 柔和文字放在正文下方，并显示为「下午3:42 · 2026年12月20日」这样的合并格式；不显示序号、总数或多余标记。底部细线内右侧只保留一个 19 px 图标的分享按钮，点击或按 Enter 复制完整链接，并在 36 px 的可聚焦按钮内保留「分享」可访问名称。相邻碎片随后以**方向为主、单行预览为辅的双栏导航**呈现：上一条（较新）在左、下一条（较旧）在右，每条只保留方向、小箭头与单行缩略文，不再显示头像、作者名或时间。方向是主操作：14 px / 600 字重、0.01 em 字距、正文主色，配 15 px、2 描边的小箭头，间距 5 px；摘要是克制的单行预览：13 px / 400 字重、1.55 行高、次要文字色，以省略号截断。没有额外外框、底色或胶囊，只有居中的 1 px 细竖线和留白；悬停时方向文字与箭头变为强调色、箭头向外轻移 2 px，摘要保持次要色。第一条 / 最后一条只有一条相邻碎片时占满整行；≤560 px 改为上下排列并用细横线分隔。
-- **统一顶级页头**：文章、碎片、标签、归档、搜索、关于等顶级页面的顶栏左上角直接显示标题，不出现返回箭头；标签详情、碎片详情等二级页仍保留返回所属列表的箭头。
-- **文章阅读页**：阅读时长、上一篇 / 下一篇、相关文章推荐、右侧本文目录与滚动高亮（ScrollSpy）。
-- **站内搜索**：纯前端本地搜索，同时覆盖文章与碎片，匹配标题、摘要、标签、正文与日期；支持多个关键词同时匹配（空格分隔），结果会保留在 URL 查询参数中，首次加载即显示全部条目，不再出现「共 0 篇」占位。右栏搜索框输入时，会在框下即时展开最多 5 条带关键词高亮的轻量结果（类型、日期、标题/摘要），↑/↓ 选择后 Enter 直接打开，点击条目也直接打开；未选择条目时 Enter 才提交到 `/search/`，无结果时显示提示与「查看全部结果」入口，输入清空、Esc 或点击外部关闭。索引来自构建时生成的 `/search-index.json`，懒加载且不进入 sitemap。
-- **按年归档**：只收录文章，按年份分组；同时统计文章数、总阅读时长与最早发表年份。
-- **标签系统**：标签总览与按标签筛选只统计文章；碎片上的标签复用同一批标签页。
-- **关于页**：作者信息与正文均可在仓库内维护。桌面端左侧导航不再重复放置「关于」，左下角的作者头像就是入口；移动端没有左下角作者卡，所以底部导航保留「关于」。
-- **精简左栏**：左侧和移动端底部导航都不放搜索、订阅按钮，移动端搜索统一走页头图标；左栏顶部图标旁显示 `SITE.railTitle`（示例为 `blog demo`），≤1224 px 的图标栏模式自动隐藏字样，桌面端左下角只保留作者入口与「更多」三点菜单，深浅色切换已收进该菜单，不再单独占一行。窗口较矮时左栏自动压紧图标间距并在必要时独立滚动，不会让顶部导航与底部账户 / 「更多」按钮挤在一起。RSS 订阅仍保留在右栏合并卡片和 `/rss.xml`。
-- **右栏合并卡片**：作者头像、昵称、简介、文章与标签统计直接和 RSS 订阅区放在同一张卡片中，不再单独显示「关于我」卡片；点击头像仍可进入关于页。文章页目录下方也不再放独立作者卡。右栏下方的「话题」卡片按文章数展示前 `SIDEBAR_TOPIC_COUNT`（默认 6）个标签及各自文章数，点击进入对应标签页；末尾「查看全部标签」进入 `/tags/`，全部标签较多时不会把右栏拉得过长。
-- **克制的作者署名**：全站只显示作者名字，不使用 `@handle`、账号 ID 或认证标识；首页、文章列表、碎片、文章页和左侧栏的署名保持一致。
-- **深浅双色**：默认跟随系统 `prefers-color-scheme`，手动切换后保存到 `localStorage`，无闪烁。宽度 >700 px、左栏可见时从作者名右侧的三点菜单切换，菜单内是「深色模式」开关；≤700 px 左栏隐藏后，带页头的页面右上角保留搜索与主题两个单图标入口（搜索页只保留主题），不出现重复按钮。
-- **SEO 与订阅**：Canonical、Open Graph / Twitter Card、JSON-LD、RSS、站点地图、`robots.txt`、自定义 404。RSS 同时包含文章与碎片；碎片详情页带 `noindex, follow` 且不进入 sitemap；分享图按封面/正文图片的实际尺寸探测并回退到 `public/og.png`，也兼容 SVG 封面。
-- **界面语言**：站点文案集中在 `src/lib/i18n.ts`，内置 `zh-CN` 与 `en` 两套界面与日期本地化，由 `SITE.language` 切换。
-- **可访问性**：语义化 HTML、跳到正文链接、可见的 `:focus-visible` 样式、ARIA 标签、系统/深浅色切换与分页导航。左下角三点菜单支持键盘 `Enter` / `Space` 打开和切换，`Escape` 关闭并归还焦点，`Tab` 移出后自动收起。
-- **零额外依赖**：只使用 Astro 官方 `@astrojs/rss` 与 `@astrojs/sitemap`，样式为手写 CSS。
+- **时间线与文章**：`/` 将文章和碎片按时间混排；`/posts/` 只列文章。顶部双页签「主页 / 全部文章」切换，两种列表都支持静态分页。
+- **文章**：Markdown 编写，支持摘要、封面、标签、更新日期；详情页自动生成目录，显示阅读时长、上一篇 / 下一篇和分享按钮。
+- **碎片**：独立于文章的短内容集合，有单独详情页和可选标签，也会进入首页、搜索和 RSS。
+- **搜索**：构建时生成索引，覆盖文章和碎片；右栏搜索框提供即时搜索建议。
+- **响应式三栏布局**：桌面端三栏；窄屏自动隐藏左右栏，切换为底部导航；页头按视口保留必要的搜索和主题入口。
+- **深浅主题**：默认跟随系统，也可以手动切换并记住选择。
+- **订阅与 SEO**：RSS、sitemap、robots.txt、Canonical、Open Graph、JSON-LD、自定义 404。
+- **界面语言**：内置中文和英文两套文案。
 
 ## 快速开始
 
-环境要求：**Node.js ≥ 22.12.0**，推荐使用 pnpm（仓库包含 `pnpm-lock.yaml`）。
+需要 **Node.js >= 22.12.0**，推荐使用 pnpm。
 
 ```bash
 pnpm install
-pnpm dev        # 开发模式，默认 http://localhost:4321
-pnpm check      # Astro + TypeScript 检查
+pnpm dev        # 开发预览，默认 http://localhost:4321
+pnpm check      # Astro / TypeScript 检查
 pnpm build      # 构建到 dist/
-pnpm preview    # 本地预览构建产物
+pnpm preview    # 预览构建结果
 ```
 
-没有 pnpm 也可以使用 npm：
+也可以用 npm：
 
 ```bash
 npm install
 npm run dev
 ```
 
-> 首次运行前没有额外配置。`pnpm build` 会生成纯静态文件到 `dist/`，可直接部署到任意静态托管。
+## 配置
 
-## 目录结构
-
-```text
-xlike/
-├─ src/
-│  ├─ config.ts                  # 站点、作者、导航、页脚链接、首页与文章页分页数量（最常改的文件）
-│  ├─ content.config.ts          # 文章、碎片与页面的 frontmatter schema
-│  ├─ content/
-│  │  ├─ posts/*.md              # 文章（8 篇示例）
-│  │  ├─ fragments/*.md          # 碎片（8 条示例）
-│  │  └─ pages/about.md          # 关于页正文
-│  ├─ lib/posts.ts               # 文章排序、阅读时长、标签统计（带缓存）
-│  ├─ lib/fragments.ts           # 碎片排序、详情链接、摘要（带缓存）
-│  ├─ lib/feed.ts                # 文章 + 碎片统一时间线、分页工具
-│  ├─ lib/dates.ts               # 文章/碎片日期、时间与时区格式化
-│  ├─ lib/i18n.ts                # 界面文案字典（zh-CN / en）
-│  ├─ lib/text.ts                # Markdown 摘要纯文本化
-│  ├─ lib/og.ts                  # 分享图尺寸探测与 SVG 回退
-│  ├─ layouts/BaseLayout.astro   # 全站骨架、SEO、主题脚本、分享交互
-│  ├─ components/                # LeftRail、RightSidebar、PostCard、FragmentCard、TocSidebar 等
-│  ├─ pages/                     # 时间线首页、文章列表与详情、碎片列表与详情、归档、标签、搜索、关于、RSS、robots、404
-│  └─ styles/global.css          # 全站样式：设计变量、组件、响应式、深浅主题
-├─ public/
-│  ├─ covers/*.svg               # 示例封面插画
-│  ├─ avatar.svg / favicon.svg
-│  └─ og.png                     # 1200×630 社交分享图
-├─ scripts/generate-og.py        # 重新生成 OG 分享图的脚本
-├─ docs/screenshots/             # README 使用的截图
-├─ astro.config.mjs              # Astro 配置（site 来自 src/config.ts）
-├─ package.json
-├─ pnpm-lock.yaml
-└─ LICENSE                       # MIT
-```
-
-## 把它变成你的博客
-
-### 1. 站点信息与导航
-
-只需要先改 `src/config.ts`：
+站点信息集中在 `src/config.ts`：
 
 ```ts
 export const SITE = {
-  url: 'https://your-domain.com',   // 必改：不要带末尾斜杠
+  url: 'https://your-domain.com',   // 必改；不要带末尾斜杠
   title: '你的博客名',
-  railTitle: 'blog demo',            // 左侧栏顶部图标旁的字样；≤1224px 图标栏模式自动隐藏
-  tagline: '浏览器标题里的副标题',
-  description: '站点简介，用于 SEO 与 RSS',
-  language: 'zh-CN',
-  timeZone: 'Asia/Shanghai',        // 碎片时间显示使用的 IANA 时区
+  railTitle: 'blog demo',            // 左侧栏图标旁的文字
+  tagline: '一句话副标题',
+  description: '用于 SEO 与 RSS 的站点简介',
+  language: 'zh-CN',                 // 'zh-CN' | 'en'
+  timeZone: 'Asia/Shanghai',
   author: {
     name: '你的名字',
     avatar: '/avatar.svg',
     bio: '一句话介绍自己。',
     location: '城市',
-    facts: ['独立开发者', '正在做小工具', '每周更新'],
+    facts: ['独立开发者', '每周更新'],
   },
 } as const;
 
-export const FEED_PAGE_SIZE = 8;          // 首页统一时间线每页条数
-export const POSTS_PAGE_SIZE = 8;         // 「文章」列表页每页条数
-export const SIDEBAR_TOPIC_COUNT = 6; // 右栏「话题」卡片显示的标签数
+export const FEED_PAGE_SIZE = 8;          // 首页每页条数
+export const POSTS_PAGE_SIZE = 8;         // 文章列表每页条数
+export const SIDEBAR_TOPIC_COUNT = 6;     // 右栏话题数
 ```
 
-`SITE.url` 会同时用于 RSS、sitemap、Canonical、Open Graph 与 `robots.txt`，所以**部署前务必要替换掉示例域名 `https://xlike.example.com`**。
+`SITE.url` 用于 Canonical、RSS、sitemap、Open Graph 和 `robots.txt`，**部署前一定要替换示例域名**。
 
-`SITE.language` 决定界面文案与日期格式（`zh-CN` / `en`）；要增加别的语言，在 `src/lib/i18n.ts` 里补充对应字典与 `INTL_LOCALE` / `OG_LOCALE` 映射即可。`SITE.timeZone`（IANA 时区）控制碎片时间与归属年份。
+- `NAV`、`MOBILE_NAV`、`FOOTER_LINKS` 控制导航和页脚链接。
+- 图标名需对应 `src/components/Icon.astro` 中的键。
+- 作者、示例文章、碎片和封面都是演示内容，请在发布你的博客前替换。
 
-- `NAV` 是桌面左侧导航（默认：主页、碎片、标签、归档，图标名 `home`、`sparkles`、`tag`、`archive`）。
-- `MOBILE_NAV` 是移动端底部导航（默认：主页、碎片、标签、归档、关于）；搜索入口在页头，不在底部导航里。
-- `FOOTER_LINKS` 是右栏底部和页脚共用的文字链接。
-- 图标名对应 `src/components/Icon.astro` 中的 `icons` 键，可自行增加。
+## 内容
 
-### 2. 写文章
+### 文章
 
-在 `src/content/posts/` 新建一个 `.md` 文件，文件名就是文章 URL（例如 `my-first-post.md` → `/posts/my-first-post/`）。
+在 `src/content/posts/` 新建 Markdown 文件，文件名即 URL 的一部分（`my-post.md` → `/posts/my-post/`）。
 
 ```md
 ---
-title: 文章标题（最多 80 字符；标题里有 " #" 时请用引号包起来）
-description: 显示在信息流、文章导语和 RSS 里的摘要（10–280 字符）
+title: 文章标题
+description: 显示在信息流和 RSS 中的摘要
 date: 2026-12-20
-updated: 2026-12-21        # 可选
-tags: [设计, 随笔]
-cover: /covers/feed.svg    # 可选；没有封面就是纯文字动态
-coverAlt: 封面图说明        # 可选
-draft: false               # 可选；草稿仅开发环境可见，生产构建自动隐藏
+updated: 2026-12-21
+tags: [随笔, Astro]
+cover: /covers/feed.svg
+coverAlt: 封面说明
+draft: false
 ---
 
-正文从空一行之后开始……
+正文……
 ```
 
-用 `##`、`###` 写小标题，文章页右侧会自动生成目录。Markdown 中的代码块由 Astro 内置 Shiki 高亮（当前为 `github-dark`，可在 `astro.config.mjs` 修改）。
+### 碎片
 
-首页不再有置顶或精选概念：文章和碎片一视同仁地按时间从新到旧混排并分页。示例文章共 8 篇、9 个标签；请把它们替换成你自己的内容。示例作者、文章和封面均为虚构演示素材。
-
-### 3. 写碎片
-
-在 `src/content/fragments/` 新建 `.md` 文件。文件名同时决定碎片详情页的地址，建议使用日期加短标题，例如 `2026-12-20-afternoon-light.md`。
+在 `src/content/fragments/` 新建 Markdown 文件，建议文件名包含日期，例如 `2026-12-20-afternoon-light.md`。
 
 ```md
 ---
 date: 2026-12-20T15:42:00+08:00
-draft: false               # 可选；草稿仅开发环境可见
-tags:                      # 可选；显示在卡片与详情正文下方
+draft: false
+tags:
   - 生活
   - 随笔
 ---
 
-下午三点的光斜着落在键盘上，文档还差最后一节。突然觉得，今天能写完这一段，就已经很好了。
+一条简短的动态。
 ```
 
-- 碎片按 `date` 从新到旧排列，支持到分钟的 `datetime`；显示时使用 `SITE.timeZone`（默认 `Asia/Shanghai`）。碎片详情页会加 `noindex, follow`，不会出现在 sitemap 中。
-- `tags` 为可选的字符串数组。标签会渲染为 `/tags/<标签>/` 的链接，显示在列表卡片正文下方和碎片详情正文下方；标签总览与标签详情只统计并列出文章，不会因为碎片使用了同名标签而改变文章计数。
-- 正文支持段落、链接、代码、引用等 Markdown；不需要标题、摘要或封面。右栏摘要会自动去掉 Markdown 标记并截断。
-- 每条碎片的网址是 `/fragments/<文件名>/`，例如 `/fragments/2026-12-20-afternoon-light/`。打开后会进入独立详情页：页头标题 20 px，正文上方是 40 px 头像与作者名，正文 17 px / 24 px 行高，发布时间在正文之后以「上午9:16 · 2026年12月20日」这样的单一格式显示；下方一条细线内的右侧只保留一个图标分享按钮。再往下是相邻碎片导航，以方向为主、单行缩略文为辅，只显示上一条、下一条的方向、箭头与一行摘要，不再带头像、作者名与时间；页头左上角保留返回列表入口。
-- 完整列表在 `/fragments/`。列表卡片整张可点，头像、作者名和正文里的链接各自独立可点；每张卡片底部不再有可见的分享按钮，整张卡片点击即可进入详情。
-- 示例碎片共 8 条；首页时间线、搜索和 RSS 都会包含碎片；归档只收录文章。示例碎片上带有 `tags`，可直接看到标签在卡片与详情页中的呈现。
+碎片详情页默认带有 `noindex, follow`，不会进入 sitemap。
 
-### 4. 关于页、头像与封面
+### 关于页与图片
 
-- 关于页正文：`src/content/pages/about.md`；右栏合并卡片、关于页与事实标签的作者资料来自 `src/config.ts`。
-- 更换头像：替换 `public/avatar.svg`，或在 `SITE.author.avatar` 指向其他文件。
-- 更换封面：把图片放进 `public/covers/`，或使用外链；`cover` 为空时信息流只显示文字。
-- 更换站点图标：替换 `public/favicon.svg`。
+- 关于页正文：`src/content/pages/about.md`
+- 头像：`public/avatar.svg`
+- 站点图标：`public/favicon.svg`
+- 示例封面：`public/covers/`
+- 默认分享图：`public/og.png`
 
-### 5. 首页与碎片样式
-
-- 首页时间线在 `src/pages/index.astro`，配色与圆角在 `src/styles/global.css`；每页条数与右栏标签数分别由 `FEED_PAGE_SIZE`、`SIDEBAR_TOPIC_COUNT` 控制，分页由 `src/lib/feed.ts` 的 `paginate()` 与 `src/components/Pager.astro` 生成。
-- 碎片卡片是 `src/components/FragmentCard.astro`，主列表样式以 `.fragment-*` 开头，右栏话题卡片样式以 `.topics-card`、`.topic-list`、`.topic-row` 开头；整卡命中层是 `.fragment-open`，列表卡片不再有 `.fragment-actions` 或 `.fragment-share`，分享按钮只保留在详情页的 `.fragment-detail-footer .fragment-share`。碎片详情在 `src/pages/fragments/[slug].astro`，样式以 `.fragment-detail*` 开头；`PageHeader` 传入 `variant="post"` 生成 `.page-header--post`（标题 20 px），正文上方是 `.fragment-detail-header` / `.fragment-detail-author`（40 px 头像与作者名），正文为 `.fragment-detail-body`（17 px / 24 px），日期区 `.fragment-detail-date` 只包含一个 `<time>`，文本由 `src/lib/fragments.ts` 的 `formatFragmentPostMeta()` 生成，底部 `.fragment-detail-footer .fragment-share` 是仅有 19 px 图标的按钮，文字「分享」仅供屏幕阅读器读取。相邻碎片在 `<article>` 之后的 `nav.fragment-more > .fragment-more-grid` 中，每条是 `.fragment-more-card`（附 `.fragment-more-prev` 或 `.fragment-more-next`），只含方向 `.fragment-more-kind`（14 px / 600 字重、主文字色，15 px / 2 描边箭头）与单行摘要 `.fragment-more-text`（13 px / 400 字重、1.55 行高、次要文字色、单行省略）两部分，没有头像、署名或时间节点；悬停时只有方向与箭头变为强调色并向外移动 2 px，摘要保持次要色。只有 `.fragment-more-prev + .fragment-more-next::before` 负责画双栏间那条居中的细竖线，`:only-child` 占满整行，`max-width: 560px` 时改为单列并用 1 px 细横线分隔。它不复用文章页的 `.post-pager` / `.pager-card`。右栏话题行之间用 `.topic-row + .topic-row::before` 绘制细线，首行前与末行后都没有线。分享按钮沿用全站的 `data-copy-link` / `data-copy-path` 交互和「链接已复制」提示。
-- 全站样式在 `src/styles/global.css`，顶部 `:root` 与 `html[data-theme='dark']` 定义了颜色、字号、圆角、阴影与三栏宽度变量。想快速换个气质，优先改 `--accent`、`--accent-hover`、`--bg`、`--surface` 等变量即可。
-
-### 6. 社交分享图
-
-`public/og.png` 是站点默认分享图。直接替换成你自己的 1200×630 图片即可，无需运行脚本。
-
-如果想用脚本重新生成同风格封面（需要 Python 3、Pillow、numpy，脚本默认从系统字体里挑选中文字体）：
-
-```bash
-python scripts/generate-og.py
-```
-
-### 7. 路由一览
-
-主题内置路由（均由 `src/pages/` 自动生成）：
+## 路由
 
 | 路径 | 内容 |
 | --- | --- |
-| `/`、`/page/<n>/` | 文章与碎片统一时间线，按 `FEED_PAGE_SIZE` 分页 |
-| `/posts/`、`/posts/page/<n>/` | 只看文章，按时间从新到旧排列，按 `POSTS_PAGE_SIZE` 分页 |
-| `/fragments/` | 碎片时间线，整张卡片可进入详情 |
-| `/fragments/<slug>/` | 碎片独立详情：X 风格排版、合并时间日期、图标分享按钮、上一条 / 下一条（`noindex`） |
+| `/`、`/page/<n>/` | 首页，文章与碎片统一时间线 |
+| `/posts/`、`/posts/page/<n>/` | 只包含文章 |
 | `/posts/<slug>/` | 文章详情 |
-| `/archive/` | 文章按年归档（不含碎片） |
-| `/tags/`、`/tags/<标签>/` | 标签总览与详情 |
-| `/search/` | 本地搜索（文章 + 碎片） |
-| `/about/` | 关于 |
-| `/rss.xml` | RSS 2.0（文章 + 碎片） |
-| `/sitemap-index.xml`、`/robots.txt` | SEO |
-| 其他 | 自定义 404 |
+| `/fragments/` | 碎片列表 |
+| `/fragments/<slug>/` | 碎片详情 |
+| `/archive/` | 按年份归档文章 |
+| `/tags/`、`/tags/<tag>/` | 标签列表与筛选 |
+| `/search/` | 站内搜索 |
+| `/about/` | 关于页 |
+| `/rss.xml`、`/sitemap-index.xml`、`/robots.txt` | 订阅与 SEO |
+
+## 样式与分享图
+
+- 全站样式在 `src/styles/global.css`，颜色、间距、圆角等变量定义在顶部的 `:root` 与 `html[data-theme='dark']` 中；想快速换配色，优先修改 `--accent`、`--bg`、`--surface` 等变量。
+- 直接替换 `public/og.png` 即可更换默认分享图。也可以运行 `python scripts/generate-og.py` 重新生成（需要 Python 3、Pillow 和 numpy）。
+- 代码块高亮使用 Astro 内置 Shiki，主题在 `astro.config.mjs` 中配置。
 
 ## 部署
 
-执行 `pnpm build` 后，把 `dist/` 目录发布到任意静态托管即可（Vercel、Netlify、Cloudflare Pages、GitHub Pages、自建 Nginx 等）。
+运行 `pnpm build` 后，将 `dist/` 部署到任意静态托管服务即可，例如 Cloudflare Pages、Netlify、Vercel、GitHub Pages 或自己的服务器。
 
-本项目按**域名根路径**（`https://your-domain.com/`）设计，站内链接使用根路径。若部署在子路径（如 GitHub Pages 项目页 `https://name.github.io/repo/`），需要同时配置 Astro 的 `site` / `base` 并调整站内绝对链接，当前示例未对此做开箱适配，建议先绑定自定义域名或部署到根路径。构建输出默认是纯静态，不需要 Node 服务端。
+本站按域名根路径部署设计（`https://your-domain.com/`）。部署到子路径（如 `https://name.github.io/repo/`）时，需要同时配置 Astro 的 `site` / `base` 并调整站内绝对链接。
 
-## 验证记录
+## 已知限制
 
-在当前开发环境中已执行：
-
-- `pnpm check`：42 个文件，**0 errors、0 warnings、1 hint**。该 hint 来自分享失败时兜底用的 `document.execCommand('copy')`，是兼容旧浏览器的降级路径，不影响构建和现代浏览器中的剪贴板复制。
-- `pnpm build`：当前版本成功生成 34 个页面，包括 8 篇文章详情、8 条碎片详情、9 个标签页、`/posts/` 文章列表、时间线与文章分页，以及 RSS、sitemap、`robots.txt` 与 404。
-- v0.2.0 阶段使用无头 Edge（Playwright Core）验证了新版首页与碎片功能，并回归检查了文章页、搜索、归档、标签、关于、404、RSS 与 sitemap；覆盖 1440 / 1224 / 1100 / 1010 / 820 / 700 / 560 / 390 / 320 px 宽度、深浅主题及移动端触控：**146/146 项通过**，无页面异常、非预期控制台错误或失败请求（访问未知路径本身返回 404 除外）。
-- v0.2.1 移除左栏「订阅更新」按钮，并完成 `pnpm check`（29 个文件，0 errors、0 warnings、1 hint）、`pnpm build`（24 个页面）、无头 Edge 定向回归：**341/341 项通过**。覆盖 7 条路由、5 档视口（1440 / 1100 / 1010 / 390 / 320 px）及深浅主题：桌面左下角只剩主题切换与作者入口，页面中不再出现「订阅更新」按钮；右栏订阅卡片与 `/rss.xml` 保持可用；无横向溢出、运行时或控制台错误。全部 11 张文档截图已重拍。
-- v0.2.2 将右栏作者资料与 RSS 订阅合并为一张卡片，并移除独立作者卡组件：`pnpm check`（28 个文件，0 errors、0 warnings、1 hint）、`pnpm build`（24 个页面）、无头 Edge 定向回归 **537/537 项通过**。覆盖 8 条路由、5 档视口（1440 px 深浅双色、1100 / 1010 / 390 / 320 px）：合并卡同时展示作者头像、昵称、简介、统计与 RSS 按钮，不再有独立作者卡；文章页仅保留目录，不再显示独立作者卡；无横向溢出、运行时或控制台错误。全部 11 张文档截图已重拍。
-- v0.2.3 移除全站作者 `@handle` 与认证标识，只显示作者名：`pnpm check`（28 个文件，0 errors、0 warnings、1 hint）、`pnpm build`（24 个页面）、无头 Edge 定向回归 **385/385 项通过**。覆盖 8 条路由、5 档视口（1440 px 深浅双色、1100 / 1010 / 390 / 320 px）：首页与搜索文章流、8 条碎片、文章详情、左侧栏和右栏合并卡均只显示「陈默」，不再出现 `@chenmo`、认证图标、`handle` 类名或「站点作者」标记；合并卡的 RSS 订阅、统计与主题切换保持正常；无横向溢出、运行时或控制台错误。全部 11 张文档截图已重拍。
-- v0.2.4 移除桌面端重复的两处深浅色按钮（左栏底部的文字按钮、页头右上角的月亮图标），将主题切换收进左下角作者名右侧的三点菜单：`pnpm check`（28 个文件，0 errors、0 warnings、1 hint）、`pnpm build`（24 个页面）、无头 Edge 定向回归 **292/292 项通过**。覆盖 7 条路由、1440 px 深浅初始主题与持久化、1225 / 1224 / 1100 / 1010 / 900 / 820 / 720 / 701 px 的展开位置，以及 700 / 650 / 390 / 320 px 移动端：菜单关闭时无可见主题按钮，打开后只有一个可见「深色模式」开关；支持键盘 Enter / Space、Escape 归还焦点、Tab 移出收起和点击外部关闭；11 张文档截图已重拍，无横向溢出、运行时或控制台错误。
-- v0.2.5 让每条碎片拥有独立详情页，并移除碎片上的复制链接按钮：`pnpm check`（29 个文件，0 errors、0 warnings、1 hint）、`pnpm build`（32 个页面）、无头 Edge 定向回归 **312/312 项通过**。覆盖 `/fragments/`、全部 8 条详情路由、首条 / 中间 / 最后一条的上一条与下一条切换、详情页右栏排除当前项、整卡点击与键盘 Enter、作者链接独立可点、文章分享按钮仍保留、RSS 仍只含文章；检查 1440 px（浅色与深色）、1224 / 1100 / 1010 / 820 / 700 / 560 / 390 / 320 px，无横向溢出、运行时或控制台错误。碎片列表桌面 / 移动端截图已重拍，并新增 3 张碎片详情截图。
-- v0.2.6 将碎片列表卡片与详情页改为 X 风格排版，并把底部操作收拢为一个「分享」按钮（复制该条碎片的完整链接）：`pnpm check`（29 个文件，0 errors、0 warnings、1 hint）、`pnpm build`（32 个页面）、无头 Edge 定向回归 **515/515 项通过**。覆盖 `/fragments/` 与全部 8 条详情路由：每张列表卡片和每个详情页只有一个分享按钮，点击或按 Enter 后剪贴板得到正确 URL、页面不跳转并显示「已复制」；整卡点击仍可进入详情，头像链接独立可点，正文上方不再出现时间，时间位于正文之后、分享按钮位于时间之后；上一条 / 下一条、右栏排除当前项、文章分享按钮、RSS 仅含文章均正常。检查 1440 px（浅色与深色）、1224 / 1100 / 1010 / 900 / 820 / 720 / 701 / 700 / 650 / 560 / 390 / 320 px，无横向溢出、运行时或控制台错误。5 张碎片相关文档截图已重拍。历史版本记录保留当时的结果。
-- v0.2.7 精修碎片详情与右栏推荐：移除「第几条，共几条」，时间区只保留一个 `<time>`；右栏每条推荐之间加入与内容边缘对齐的细线；上一条 / 下一条改为独立的纵向细线列表，圆形方向箭头位于外侧，标题默认使用正文色、悬停时与箭头一起使用主题强调色，不再套用文章页的圆角卡片。`pnpm check`（29 个文件，0 errors、0 warnings、1 hint）、`pnpm build`（32 个页面）、无头 Edge 定向回归 **408/408 项通过**：检查全部 8 条碎片详情的时间结构、上一条 / 下一条目标与方向、右栏排除当前项、分享仍复制正确 URL 并提示「链接已复制」；在 1440 / 1224 / 1100 / 1010 / 900 / 820 / 720 / 701 / 700 / 650 / 560 / 390 / 320 px 下两行导航保持纵向排列且无横向溢出，并检查 1440 px 深浅主题、首页 / 归档 / 标签 / 关于 / 搜索 / 文章页回归、侧栏 4 条分隔线与文章页原有卡片 pager 保持不变。无运行时或控制台错误，8 张相关文档截图已重拍。
-- v0.2.8 把碎片的相邻导航收进详情页底部操作区：分享留在左侧，上一条 / 下一条成为靠右对齐的 36 px 高无底色文字胶囊，15 px 小箭头位于外侧，默认只用次要文字色，悬停时才出现轻淡胶囊底色、文字提亮与 2 px 箭头位移；完整相邻摘要只放在链接的 `title` 与 `aria-label` 中。原先的纵向摘要列表、独立细线边框、圆形箭头容器和移动端覆盖规则均已移除，文章页 `.post-pager` / `.pager-card` 不受影响。`pnpm check`（29 个文件，0 errors、0 warnings、1 hint）、`pnpm build`（32 个页面）、无头 Edge 定向回归 **570/570 项通过**：覆盖全部 8 条详情的相邻目标与方向、旧节点清理、点击与键盘 Enter 切换、分享复制回归、右栏排除当前项；在 1440 / 1224 / 1100 / 1010 / 900 / 820 / 721 / 700 / 650 / 560 / 390 / 320 px 与深浅主题下，分享与两条导航保持同一操作行、无横向溢出，并检查悬停反馈、其他路由、RSS 与文章 pager 回归。无运行时或控制台错误，3 张碎片详情文档截图已重拍。
-- v0.2.9 重做碎片详情的相邻导航：不再把摘要藏在 `title` 或胶囊里，而是在正文之后以时间线式双栏迷你动态直接显示上一条 / 下一条的 28 px 头像、作者名、完整时间和最多两行摘要；无外框、无底色、无阴影，只用一条居中的 1 px 细竖线和留白，首尾单卡占满整行，≤560 px 改为上下堆叠并用细横线分隔。默认使用正文色，悬停时方向与摘要变为强调色、箭头外移 2 px；分享仍留在原操作区，右栏继续排除当前碎片。`pnpm check`（29 个文件，0 errors、0 warnings、1 hint）、`pnpm build`（32 个页面）、无头 Edge 定向回归 **567/567 项通过**：检查全部 8 条详情的相邻目标、可见摘要与原始正文一致、方向与日期映射、首尾单卡、14 档宽度（1440 / 1200 / 1100 / 1024 / 900 / 768 / 701 / 700 / 603 / 561 / 560 / 430 / 390 / 320 px）、深浅主题、悬停 / Tab 焦点 / Enter / 点击、分享复制、右栏 5 条推荐与 4 条分隔线、其他路由、文章页原有 `.post-pager` / `.pager-card` 与 RSS。无横向溢出、运行时或控制台错误，3 张碎片详情文档截图已重拍。
-- v0.2.10 让碎片详情对齐 X 帖子截图并精简相邻碎片：详情页头标题 20 px（`PageHeader` 新增 `post` 变体）、作者头像 40 px、作者名 15 px、正文 17 px / 24 px 行高、日期改为柔和的 15 px「下午3:42 · 2026年12月20日」合并格式（`formatFragmentPostMeta`）；底部分享收为右侧纯图标按钮，仍保留可访问名称与复制提示。相邻碎片只保留方向箭头、方向文字与最多两行摘要，移除头像、作者署名、时间与所有卡框/胶囊，仅用细线分隔。`pnpm check`（29 个文件，0 errors、0 warnings、1 hint）、`pnpm build`（32 个页面）、无头 Edge 定向回归 **1175/1175 项通过**：覆盖全部 8 条详情的标题 / 头像 / 作者 / 正文 / 日期样式、方向与日期映射、纯摘要节点与原始正文一致、首尾单卡、双栏与 ≤560 px 单列的 18 档宽度（1440 / 1200 / 1100 / 1010 / 900 / 820 / 768 / 701 / 700 / 650 / 603 / 588 / 561 / 560 / 430 / 390 / 375 / 320 px）、深浅主题、悬停箭头与强调色、点击 / Enter 复制与导航、右栏 5 条推荐及分隔线、其他路由、列表分享与默认页头回归；无横向溢出、运行时或控制台错误。3 张碎片详情文档截图已重拍。
-- v0.2.11 细化相邻碎片导航的主次层级：方向文字缩至 12 px、字重 500，改用 0.02 em 字距与次要文字色；箭头缩至 13 px、1.8 描边并继承灰色，方向与摘要的行间距收至 7 px。摘要升为 15 px、字重 600、1.55 行高，保持正文主色与两行截断。悬停时只有摘要变为强调色，方向文字和箭头保持灰色，箭头仍外移 2 px。`pnpm check`（29 个文件，0 errors、0 warnings、1 hint）、`pnpm build`（32 个页面）、无头 Edge 定向回归 **1393/1393 项通过**：覆盖全部 8 条详情的相邻目标与方向、方向 / 摘要字号字重行高字距与颜色、箭头尺寸描边、无底色无阴影、深浅主题悬停与回退、Enter 跟进上一条、点击下一条、分享复制回归，以及 18 档宽度（1440 / 1200 / 1100 / 1010 / 900 / 820 / 768 / 701 / 700 / 650 / 603 / 588 / 561 / 560 / 430 / 390 / 375 / 320 px）的双栏 / 单列、留白和无横向溢出；首页、文章、归档、标签、搜索、关于与 RSS 回归正常。无运行时或控制台错误，3 张碎片详情文档截图已重拍。
-- v0.2.12 重新收束相邻碎片导航的主次关系：方向回到视觉主体（14 px / 600 字重、0.01 em 字距、正文主色，15 px 箭头、2 描边、5 px 间距），缩略文降为单行辅助预览（13 px / 400 字重、1.55 行高、次要文字色、单行省略），移除了双栏摘要的两行截断；悬停时方向与箭头转为强调色并外移 2 px，摘要仍保持柔和灰色。`pnpm check`（29 个文件，0 errors、0 warnings、1 hint）、`pnpm build`（32 个页面）、无头 Edge 定向回归 **2274/2274 项通过**：覆盖全部 8 条详情的相邻目标与顺序、方向 / 摘要的计算样式与层级、摘要只占一行、悬停与回退、点击与键盘 Enter、分享复制、右栏排除当前项；在 16 档宽度（1440 / 1200 / 1100 / 1010 / 900 / 820 / 768 / 701 / 700 / 650 / 603 / 560 / 430 / 390 / 375 / 320 px）检查双栏与单列、细线位置与间距、单卡边界和深浅主题；首页、文章、归档、标签、搜索、关于、RSS、sitemap、robots 与文章页原有 pager 回归正常。无横向溢出、运行时或控制台错误，3 张碎片详情文档截图已重拍。
-- v0.3.0 把首页改成文章与碎片混排的统一时间线（`FEED_PAGE_SIZE = 8`，静态分页 `/page/N/`）；新增左侧「文章」入口与 `/posts/` 专页（`POSTS_PAGE_SIZE = 8`，分页 `/posts/page/<n>/`，移动端底部导航同步加入，文章详情顶栏返回 `/posts/`）；搜索、归档、RSS、sitemap 统一纳入碎片，碎片详情页加 `noindex, follow` 并从 sitemap 排除；界面文案集中到 `src/lib/i18n.ts`（`zh-CN` / `en`），搜索首屏不再显示「共 0 篇」，页头搜索与主题入口在桌面/移动端可见；分享图增加图片尺寸探测与 SVG 回退。`pnpm check`（40 files，0 errors、0 warnings、1 hint）、`pnpm build`（34 个页面，RSS 16 条，sitemap 25 条且无碎片详情）。用无头 Chrome + CDP 验证本地 4321 端口预览：`/`、`/page/2/`、`/posts/`、`/posts/<slug>/`、`/search/`、`/archive/`、`/fragments/`、碎片详情、`/rss.xml`、`/sitemap-0.xml`、`/about/` 均 200；390 px 与 320 px 下 `/posts/` 无横向溢出（`scrollWidth = 390/320`），7 项底部导航（时间线、文章、碎片、搜索、标签、归档、关于）无截断，`/posts/` 与首页对应项高亮正确；桌面端左侧 5 项导航显示「时间线、文章、碎片、标签、归档」且当前项高亮；搜索输入「雨」命中 1 条、无结果状态文案正常；主题切换写入 `localStorage` 且无运行时错误；归档碎片行的时间列宽 126 px，完整时间戳单行显示。
-- v0.3.1 按视口收拢重复的搜索与深色模式入口：>1010 px 页头只保留统计，搜索留在右栏，深色模式留在左下角三点菜单；701–1010 px 右栏隐藏后页头只补一个搜索图标；≤700 px 左右栏都隐藏，页头只保留主题按钮，搜索交给底部导航。`PageHeader` 新增 `showSearch`，搜索页自身已有搜索框时关闭页头放大镜。`pnpm check`（40 files，0 errors、0 warnings、1 hint）、`pnpm build`（34 个页面）。用无头 Edge + CDP 在 8 条路由（`/`、`/posts/`、`/archive/`、`/fragments/`、`/about/`、文章详情、碎片详情、`/search/`）和 10 档宽度（1440 / 1100 / 1011 / 1010 / 900 / 701 / 700 / 560 / 390 / 320 px）验证 **965/965 项通过**：每个视口下搜索与主题各只有一个可见入口；桌面三点菜单与移动端页头主题切换均能写入 `localStorage`；无横向溢出、运行时或控制台错误。
-- v0.3.2 右栏搜索框增加输入建议：新增 `/search-index.json`（16 条，仅 `kind/href/title/date/dateTime/tags/excerpt/text` 轻量字段，不进入 sitemap），`RightSidebar.astro` 懒加载索引并以 60 ms 防抖在搜索框正下方展开最多 5 条匹配结果，高亮关键词、显示类型与日期、提供片段摘录，底部固定「查看全部结果 →」。支持 ↑/↓ 循环选择、Enter 打开选中结果或未选中时提交 `/search/?q=…`、点击结果直接打开、Esc/点外部/清空输入关闭、无结果提示，输入过程中不会把焦点跳走。新增 `src/lib/search.ts`（与搜索页共享匹配文本），搜索页改用同一份 `getSearchEntries()` 数据；中文 IME 合成期间不触发刷新。`pnpm check`（42 files，0 errors、0 warnings、1 hint）、`pnpm build`（34 个页面，包含 `/search-index.json`）。无头 Edge + CDP 验证 **97/97 项通过**：`/search-index.json` 字段与 16 条记录、`/` 与 `/posts/` 在 1440/1100/1011 px 下建议面板范围内无溢出、5 条结果与计数、中文关键词高亮、↑/↓/Enter 键盘导航、点击建议、未选中 Enter 提交到 `/search/?q=astro`（页面过滤出 2 条）、无结果态、Esc 与外部点击关闭、清空输入关闭、390 px 移动搜索页回归；无运行时或控制台错误。
-- v0.3.3 手机端搜索入口移到页头右侧，与主题按钮并排，不再占底部导航一格；`MOBILE_NAV` 从 7 项减为 6 项（时间线、文章、碎片、标签、归档、关于）。搜索页自身已有输入框，页头不再重复显示放大镜；文章详情顶栏补上搜索图标。`pnpm check`（42 files，0 errors、0 warnings、1 hint）、`pnpm build`（34 个页面）。无头 Edge + CDP 验证 **1298/1298 项通过**：9 条路由（`/`、`/posts/`、`/archive/`、`/fragments/`、`/tags/`、`/about/`、`/posts/<slug>/`、碎片详情、`/search/`）× 9 档宽度（1440 / 1100 / 1010 / 900 / 701 / 700 / 560 / 390 / 320 px）下每个视口全站恰有一个可见搜索入口；≤700 px 页头同时显示搜索与主题，底部导航 6 项标签为「时间线、文章、碎片、标签、归档、关于」且 320/390 px 下不截断；页头标题区与按钮区不重叠、按钮不超出视口；点击移动端搜索图标进入 `/search/` 且搜索页不重复显示放大镜；移动端主题切换往返并写入 `localStorage`；文章详情移动端顶栏有搜索、无底部导航搜索；所有组合无横向溢出、运行时或控制台错误。
-- v0.3.4 修复矮窗口下左侧图标栏顶部导航与底部账户 / 「更多」按钮重叠：`.rail-inner` 改为可独立纵向滚动（隐藏滚动条）且上下两组不收缩；`max-width: 1224px` 的图标栏在 `max-height: 520px` 时压紧为 44 px 品牌 / 导航按钮与 32 px 头像、更小的间距。`pnpm check`（42 files，0 errors、0 warnings、1 hint）、`pnpm build`（34 个页面）。无头 Edge + CDP 验证 **93/93 项通过**：在 960×445（对应 1920×1040 截图约 2x 缩放后的 CSS 视口）、960×500、960×390、1100×500、1280×600、1440×900 与 960×360 的 `/` 和 `/posts/` 上，导航与底部之间保持间距或按需滚动且无重叠、无横向溢出；960×360 时底部账户与「更多」可通过左栏滚动到达；1440 px 带文字的左栏保持不变。
-- v0.3.5 文章卡片支持整卡点击：`PostCard` 增加透明的 `.post-open` 整卡链接，摘要、日期、阅读时长文字、留白等空白区域都会进入文章；标题、封面、头像、更多、阅读全文仍走原有链接，作者、标签、分享按钮浮在整卡链接上方保持各自行为，键盘焦点仍只落在原有可访问链接上（整卡链接 `tabindex="-1"`、`aria-hidden="true"`）。`pnpm check`（42 files，0 errors、0 warnings、1 hint）、`pnpm build`（34 个页面）。无头 Edge + CDP 验证 **57/57 项通过**：`/`、`/posts/`、`/tags/设计/`、`/search/?q=博客` 四类页面的每张文章卡片都只有一个整卡链接并指向与标题相同的文章；真实鼠标点击摘要、日期、阅读时长、空白间距均打开文章；标题、封面、头像、更多、阅读全文直接跳转，作者进入 `/about/`，标签进入标签页，分享按钮留在当前页并显示「链接已复制」；1280 px 与 390 px 下无横向溢出，无运行时或控制台错误。
-
-- v0.3.6 右栏「碎片推荐」替换为「话题」卡片：按文章数取前 `SIDEBAR_TOPIC_COUNT`（默认 6）个标签，每行显示 `#标签` 与文章数，末尾「查看全部标签」进入 `/tags/`；首页与碎片详情页共用同一张卡片，不再做当前碎片排除，`SIDEBAR_FRAGMENT_COUNT`、`excludeFragmentId` 与旧的 `.fragment-pick*` 样式一并移除；`RightSidebar` 不再引入碎片摘要函数，文章数据只用于作者卡统计、话题排序和 RSS。`pnpm check`（42 files，0 errors、0 warnings、1 hint）、`pnpm build`（34 个页面）。无头 Edge + CDP 验证 **129/129 项通过**：`/`、`/posts/`、`/archive/`、`/fragments/`、`/about/`、`/search/`、文章详情、碎片详情 8 条路由上，右栏仅在 >1010 px 显示话题卡；1440 px 下卡片宽 314 px、首行 `#设计 3 篇文章`、其余为 `#产品 / #开发 / #生活 / #随笔 / #阅读` 各 2 篇，kicker 为「9 个标签」，所有行与列均无重叠或溢出；悬停行背景与强调色生效；点击标签进入对应标签页且列表条数与卡片计数一致；「查看全部标签」进入 `/tags/` 并列出全部 9 个标签；1011 px 卡片仍可见、1010 px 起隐藏，320/390/700/1010/1440 px 无横向溢出；深色模式、旧卡片移除与页头/底部导航回归均通过；无运行时或控制台错误。
-
-- v0.3.7 统一顶级页与文章页的顶栏：`PageHeader` 默认不再生成返回按钮（`back` 缺省为空），碎片、标签、归档以及搜索、关于、404 的左上角标题直接对齐栏位左侧，与 `/posts/` 一致；标签详情 `/tags/<tag>/` 与碎片详情继续显式传入 `back` 保留返回入口；清理不再使用的 `.icon-btn-placeholder` 与占位逻辑。`pnpm check`（42 files，0 errors、0 warnings、1 hint）、`pnpm build`（34 个页面）。无头 Edge + CDP 验证 **62/62 项通过**：`/posts/`、`/fragments/`、`/tags/`、`/archive/`、`/search/`、`/about/` 在 1440 px 与 390 px 下均无返回按钮、标题内缩与文章页一致且无横向溢出；`/tags/设计/` 返回 `/tags/`、碎片详情返回 `/fragments/`，详情的返回按钮与标题布局正常；移动端主题按钮保持可见。无运行时或控制台错误。
-
-- v0.3.8 碎片支持可选标签，标签页与归档只收录文章：`content.config.ts` 的碎片 schema 增加 `tags`（默认空数组），示例碎片补上 2 个标签；`FragmentCard` 在正文下方显示标签并在无标签时隐藏，`FragmentCard` 的标签用整卡链接之上的独立链接，避免与卡片整卡点击冲突；碎片详情在正文与日期下方显示同样的标签链接；`/fragments/`、首页时间线、碎片详情标签都指向 `/tags/<标签>/`。`/tags/` 与标签详情的统计、列表只基于文章，`getTagStats` 不再遍历碎片；`/archive/` 改为只按年份归档文章，统计改为文章数、总阅读时长与最早发表年份，并移除归档中的碎片行和类型徽标。`pnpm check`（42 files，0 errors、0 warnings、1 hint）、`pnpm build`（34 个页面）。无头 Edge + CDP 验证 **42/42 项通过**：1440 px 下 `/fragments/` 8 张卡片都显示 2 个可点击标签，详情页标签位于正文之后；首页 7 张卡全部带标签；`/archive/` 8 行全部指向 `/posts/`、无碎片行，统计为「文章 8篇 / 总阅读 13分钟 / 开始于 2025年11月12日」；`/tags/` 9 个标签、总计 17 篇文章、无碎片卡；`/tags/设计/` 3 篇文章、无碎片；标签链接 `开发 / 随笔 / 生活 / 摄影` 全部可达；1440 px 与 390 px 无横向溢出、无运行时或控制台错误；三张 1440/390 截图（碎片列表、详情、移动列表）已人工检查。
-
-- v0.3.9 碎片分享收进详情页，左栏品牌补上字样：移除 `FragmentCard` 底部的分享按钮与操作区，碎片列表、首页和搜索中的卡片只保留整卡点击与正文/标签入口；分享入口只在 `/fragments/<slug>/` 正文下方保留，点击仍复制完整链接并提示「链接已复制」。`SITE.railTitle` 设为 `blog demo`，`Logo` 新增 `label` 属性，左侧栏顶部在图标旁显示字样，≤1224 px 图标栏模式通过 CSS 隐藏。`pnpm check`（42 files，0 errors、0 warnings、1 hint）、`pnpm build`（34 个页面）。无头 Edge + CDP 验证 **57/57 项通过**：1440 px 下 `/fragments/` 8 张卡片 `fragment-share` / `fragment-actions` / `data-copy-link` 均为 0，整卡 `.fragment-open` 仍为 8；首页 7 张碎片卡无分享、1 张文章卡保留分享；8 条碎片详情各有 1 个分享按钮且点击后 toast 显示「链接已复制」；`blog demo` 在 1440 / 1225 px 可见、1224 px 起及 390 / 320 px 隐藏；1440 / 390 px 无横向溢出、无运行时或控制台错误；卡片桌面内边距 18 px、移动端 16 px；四张截图已人工检查。
-
-- v0.3.10 修复右栏作者卡统计数字重复：`i18n.ts` 的 `postsCount` / `fragmentsCount` 改为只返回单位文案，数字由 `RightSidebar.astro` 的 `<strong>` 单独渲染，右栏现在显示「8 篇文章 · 8 条碎片 · 9 标签」而不是「8 8 篇文章 · 8 8 条碎片 · 9 标签」。`pnpm check`（42 files，0 errors、0 warnings、1 hint）、`pnpm build`（34 个页面）；无头 Edge 定向回归 **58/58 项通过**，滚动检查加入作者卡统计文本断言。
-
-- v0.3.11 主题更名为 xlike：更新包名（`astro-theme-xlike`）、README、站点标题、界面文案、示例内容与 OG 生成脚本，重新生成 `public/og.png` 并更新 `LICENSE` 与 `public/covers/feed.svg`；主题存储键改为 `xlike-theme`，Logo 渐变 ID 改为 `xlike-logo-gradient`。左栏 `SITE.railTitle` 仍保留自定义的 `blog demo`。`pnpm check`（42 files，0 errors、0 warnings、1 hint）、`pnpm build`（34 个页面，产物无旧品牌文本）；本地 4321 预览 HTTP 验证通过，无头 Edge 回归 1298/1298（移动端搜索与主题入口）与 58/58（分享与左栏品牌）通过。
-
-- v0.3.12 首页导航与页面标题统一改称「主页」：`i18n.ts` 中 `nav.home`、`home.title`、`home.heading`、分页标题与返回首页相关文案改为主页，英文词典对应改为 Home；`README` 导航说明同步更新。`pnpm check`、`pnpm build` 与首页渲染验证通过。
-
-- v0.3.13 去掉首页与文章列表页页头右侧的数量汇总（如「共 16 条 · 文章 8 · 碎片 8」「共 8 篇文章」）：移除 `Timeline.astro` 与 `PostsPage.astro` 的 `.home-stats` 节点、对应 CSS、中英文 `home.stats` / `posts.stats` 文案。
-
-- v0.3.14 重新设计左侧栏文字：品牌字 `blog demo` 改用衬线字体、收紧字距与字重；导航字号改为 16.5 px、增加字距、降低默认字重并把默认文字改为次要色，悬停变正文色，当前项使用浅强调底色与强调色文字，左侧栏字号与留白重新配比。
-
-- v0.3.15 文章卡片底部去掉「阅读全文」链接（标题、封面与整卡仍可点击进入文章），只保留阅读时长与分享按钮；同步移除中英文 `post.card.readMore` 文案。
-
-- v0.3.16 搜索页页头加上返回主页的箭头按钮，与标签、碎片等页面的返回入口保持一致。
-
-- v0.3.17 搜索页恢复与首页、归档、标签页一致的右侧栏（搜索框、作者与订阅卡片、话题），桌面端三栏布局不再缺右栏。
-
-- v0.3.18 搜索结果里的文章卡片与碎片卡片都显示类型标识，混排结果可以一眼区分文章与碎片。
-
-- v0.3.19 去掉右栏底部的“用 Astro 构建 · 三栏时间线主题”说明行，并删除对应文案与样式。
-
-- v0.3.20 主页与文章合并为同一入口：新增 `HomeTabs` 顶部双页签「主页 / 全部文章」并显示条目与文章计数，`/` 与 `/page/N/` 保持文章、碎片混排且「主页」页签选中，`/posts/`、`/posts/page/N/` 只显示文章且「全部文章」页签选中；左栏 `NAV` 与移动端底部 `MOBILE_NAV` 移除独立「文章」项，`/posts/` 与文章详情下仍高亮「主页」；左栏同步采用 X 式无衬线导航与胶囊高亮。`pnpm check`（43 files，0 errors、0 warnings、1 hint）、`pnpm build`（34 个页面）；无头 Edge + CDP 验证 **46/46 项通过**：双页签文案与计数（16/8）、正确页签高亮与 `aria-current`、`/fragments/` 等页面无页签、左栏与底部导航条目、1440/390/320 px 下页签贴合与无横向溢出、移动端主题偏好写入 `xlike-theme`，无运行时或控制台错误。
-
-## 已知边界
-
-- 搜索是构建时把文章与碎片写入页面的**轻量本地搜索**，没有全文索引；内容量很大时可以换成 Pagefind 等方案。
-- 首页与文章列表分别按 `FEED_PAGE_SIZE`、`POSTS_PAGE_SIZE` 生成静态分页页面（`/page/N/`、`/posts/page/N/`）；内容很多时构建页数会随之增加，单页首屏 HTML 只包含当前页条目。
-- 评论、点赞、登录、后台编辑不在主题范围内；这是一个静态博客主题，不是社交平台。
-- 布局只借鉴了三栏信息流的产品形态，**不包含 X 的商标、Logo、图标或专有素材**；所有图标、插画与封面均为本项目手绘或由脚本生成。
+- 搜索是构建时生成的轻量本地索引，不是全文搜索引擎；内容量很大时可以接入 Pagefind 等方案。
+- 分页在构建时生成静态页面，页数会随内容量增长。
+- 评论、点赞、登录和后台编辑不在主题范围内。
+- 图标、插画和示例封面为本项目自绘或由脚本生成，不包含 X 的商标或专有素材。
 
 ## License
 
